@@ -1,3 +1,4 @@
+import { passkeyClient } from "@better-auth/passkey/client";
 import { emailOTPClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
@@ -7,7 +8,7 @@ let retryAfter = 0;
 export const authClient = createAuthClient({
   // The pages decide where to go next, so the client doesn't navigate by itself.
   disableDefaultFetchPlugins: true,
-  plugins: [emailOTPClient()],
+  plugins: [emailOTPClient(), passkeyClient()],
   fetchOptions: {
     onError: ({ response }) => {
       retryAfter = Number(response.headers.get("X-Retry-After") ?? response.headers.get("Retry-After")) || 0;

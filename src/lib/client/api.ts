@@ -1,7 +1,7 @@
 import type {
   AdminFeedback, AdminImport, AdminOverview, AdminSchool, AdminSettings, AdminUser, AdminUserFilter, Announcement, ApiErrorBody, AuditEntry, Bundle, ErrorCode, ProfilePatch, Task, User,
 } from "@/lib/api/contract";
-import type { SchoolData, Timetable } from "@/lib/timetable/types";
+import type { SchoolData } from "@/lib/timetable/types";
 import { leaveFor } from "./navigate";
 
 /** Talks to the routes in docs/CONTRACT.md. Types only: the schemas stay on the server, so zod isn't sent to phones. */
@@ -78,8 +78,6 @@ const query = (params: Record<string, string | undefined>) => {
 export const api = {
   bundle: () => request<Bundle>("GET", "/api/bundle"),
   patchProfile: (patch: ProfilePatch) => request<{ user: User }>("PATCH", "/api/profile", { body: patch }),
-  putTimetable: (timetable: Timetable) => request<{ timetable: Timetable }>("PUT", "/api/timetable", { body: { timetable } }),
-  deleteTimetable: () => request<void>("DELETE", "/api/timetable"),
   putTask: (task: Task) => request<{ task: Task }>("PUT", `/api/tasks/${task.id}`, { body: task }),
   deleteTask: (id: string) => request<void>("DELETE", `/api/tasks/${id}`),
   dismissAnnouncement: (id: string) => request<void>("POST", `/api/announcements/${encodeURIComponent(id)}/dismiss`),

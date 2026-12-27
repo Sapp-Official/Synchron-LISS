@@ -1,5 +1,6 @@
 import "server-only";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { APIError, isAPIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
@@ -81,6 +82,9 @@ const create = (db: Db) => {
         async sendVerificationOTP({ email, otp }) {
           background("email.otp", () => sendOtp(email, otp));
         },
+      }),
+      passkey({
+        rpName: "Synchron",
       }),
     ],
 

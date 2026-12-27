@@ -84,9 +84,28 @@ export const verification = pgTable(
   (t) => [index("verification_identifier_idx").on(t.identifier), index("verification_expires_idx").on(t.expiresAt)],
 );
 
-export const userRelations = relations(user, ({ many }) => ({ sessions: many(session), accounts: many(account) }));
+export const passkey = pgTable(
+  "passkey",
+  {
+    id: text("id").primaryKey(),
+    name: text("name"),
+    publicKey: text("public_key").notNull(),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    credentialID: text("credential_id").notNull(),
+    counter: integer("counter").notNull(),
+    deviceType: text("device_type").notNull(),
+    backedUp: boolean("backed_up").notNull(),
+    transports: text("transports"),
+    createdAt: at("created_at"),
+    aaguid: text("aaguid"),
+  },
+  (t) => [index("passkey_user_idx").on(t.userId), index("passkey_credential_idx").on(t.credentialID)],
+);
+
+export const userRelations = relations(user, ({ many }) => ({ sessions: many(session), accounts: many(account), passkeys: many(passkey) }));
 export const sessionRelations = relations(session, ({ one }) => ({ user: one(user, { fields: [session.userId], references: [user.id] }) }));
 export const accountRelations = relations(account, ({ one }) => ({ user: one(user, { fields: [account.userId], references: [user.id] }) }));
+export const passkeyRelations = relations(passkey, ({ one }) => ({ user: one(user, { fields: [passkey.userId], references: [user.id] }) }));
 
 // ---- What a student keeps --------------------------------------------------------------------------------------------
 

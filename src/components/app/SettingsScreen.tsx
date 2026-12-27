@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ImageUp, LogOut, Pencil } from "lucide-react";
+import { Download, ImageUp, KeyRound, LogOut, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { forgetDevice } from "@/lib/client/account";
@@ -182,6 +182,27 @@ const DeleteAccount = ({ open, onClose }: { open: boolean; onClose: () => void }
   );
 };
 
+const PasskeyRow = () => {
+  const [busy, setBusy] = useState(false);
+  const add = async () => {
+    setBusy(true);
+    try {
+      const { authClient } = await import("../auth/client");
+      const { error } = await authClient.passkey.addPasskey();
+      if (error) toast("Couldn’t add a passkey. Try again.", { tone: "danger" });
+      else toast("Passkey added");
+    } catch {
+      toast("Couldn’t add a passkey. Try again.", { tone: "danger" });
+    }
+    setBusy(false);
+  };
+  return (
+    <Row label="Passkey" hint="Sign in faster with Windows Hello, Face ID or Touch ID, without an email code.">
+      <Button size="sm" busy={busy} icon={<KeyRound size={15} />} onClick={() => void add()}>Add passkey</Button>
+    </Row>
+  );
+};
+
 const Account = () => {
   const { user } = useBundle();
   const { waiting } = useAppState();
@@ -205,6 +226,7 @@ const Account = () => {
       <Row label="Name" htmlFor="settings-name"><NameField /></Row>
       <Row label="Email"><span className="text-fg-2 [overflow-wrap:anywhere]">{user.email}</span></Row>
       <YearField />
+      <PasskeyRow />
       {user.role === "admin" && <Row label="You’re an admin" hint="People, bells and dates, announcements and imports."><Button size="sm" href="/admin">Open admin</Button></Row>}
       <Row label="Your data" hint="Everything Synchron has about you, as one file.">
         <Button size="sm" busy={busy} icon={<Download size={15} />} onClick={() => void download()}>Download</Button>

@@ -16,6 +16,9 @@ export const sendOtp = async (email: string): Promise<Message | undefined> => {
 export const signInWithOtp = (values: { email: string; otp: string }) =>
   attempt(() => authClient.signIn.emailOtp({ email: values.email, otp: values.otp }));
 
+export const signInWithPasskey = () =>
+  attempt(() => authClient.signIn.passkey());
+
 export const signUp = (values: { name: string; email: string; password: string }) =>
   attempt(() => authClient.signUp.email({ ...values, callbackURL: afterVerifying() }));
 

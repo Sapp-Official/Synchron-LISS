@@ -15,6 +15,13 @@
       "when": 1798338000000,
       "tag": "0001_liss",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798364394009,
+      "tag": "0002_tired_the_leader",
+      "breakpoints": true
     }
   ]
 }

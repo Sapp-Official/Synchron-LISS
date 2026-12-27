@@ -3,15 +3,13 @@ import { sql } from "drizzle-orm";
 import type { Announcement, Bundle, Task } from "@/lib/api/contract";
 import type { CurrentUser } from "./auth/session";
 import type { Db } from "./db";
-import { announcement, announcementDismissal, importLog, importMonth, schoolConfig, task, timetable } from "./db/schema";
+import { announcement, announcementDismissal, importLog, importMonth, schoolConfig, task } from "./db/schema";
 import { schoolDataFrom, settingsFrom } from "./school";
 import { iso, monthOf, startOfDay } from "./time";
 import { getLissTimetable } from "./liss-timetable";
-import { tidySaved, timetableFrom } from "./timetables";
 import { toUser } from "./users";
 
 type Row = {
-  timetable: unknown;
   school: unknown;
   settings: unknown;
   tasks: Task[];
@@ -25,7 +23,6 @@ export const getBundle = async (db: Db, person: CurrentUser, now = new Date()): 
   const at = now.toISOString();
   const { rows } = await db.execute<Row>(sql`
     select
-      (select ${timetable.data} from ${timetable} where ${timetable.userId} = ${person.id}) as timetable,
       (select ${schoolConfig.data} from ${schoolConfig} where ${schoolConfig.schoolId} = ${person.schoolId}) as school,
       (select ${schoolConfig.settings} from ${schoolConfig} where ${schoolConfig.schoolId} = ${person.schoolId}) as settings,
       (select coalesce(json_agg(json_build_object(
@@ -46,10 +43,8 @@ export const getBundle = async (db: Db, person: CurrentUser, now = new Date()): 
   const row = rows[0];
   const settings = settingsFrom(row.settings);
   const enabled = false;
-  const saved = timetableFrom(row.timetable);
-  const { timetable: mine, tasks } = saved
-    ? await tidySaved(db, person.id, person.schoolId, saved, row.tasks)
-    : { timetable: await getLissTimetable(db, person), tasks: row.tasks };
+  const mine = await getLissTimetable(db, person);
+  const tasks = row.tasks;
   return {
     user: toUser(person),
     timetable: mine,

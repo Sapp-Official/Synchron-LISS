@@ -72,7 +72,7 @@ export const queueOp = (ops: Op[], op: Op): Op[] => {
 };
 
 type Deps = {
-  api: Pick<Api, "bundle" | "patchProfile" | "putTimetable" | "deleteTimetable" | "putTask" | "deleteTask" | "dismissAnnouncement">;
+  api: Pick<Api, "bundle" | "patchProfile" | "putTask" | "deleteTask" | "dismissAnnouncement">;
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem">;
   onServerTime?: (serverTime: string, sentAt: number, receivedAt: number) => void;
   /** Something the student did was turned down, and why. */
@@ -288,24 +288,8 @@ export const createStore = ({ api, storage, onServerTime, onRefused, onCleared, 
      * another device. Shown at once, and put back if it doesn't save.
      */
     saveTimetable: async (timetable: Timetable | null) => {
-      const held = latest();
-      if (!held) return;
-      const before = held.base.timetable;
-      keep({ ...held, base: { ...held.base, timetable } });
-      show();
-      try {
-        writes += 1;
-        const result = timetable ? (await api.putTimetable(timetable)).timetable : (await api.deleteTimetable(), null);
-        const after = latest();
-        if (after) keep({ ...after, base: { ...after.base, timetable: result } });
-      } catch (error) {
-        const after = latest();
-        if (after) keep({ ...after, base: { ...after.base, timetable: before } });
-        throw error;
-      } finally {
-        writes += 1;
-        show();
-      }
+      void timetable;
+      throw new Error("Timetables are synced through LISS and can't be edited manually.");
     },
     /** Forgets this student on this device. */
     clear: () => {

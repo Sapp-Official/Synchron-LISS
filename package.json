@@ -19,6 +19,7 @@
     "test:liss": "tsx scripts/test-liss.ts"
   },
   "dependencies": {
+    "@better-auth/passkey": "^1.7.32",
     "@vercel/functions": "^4.0.8",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",

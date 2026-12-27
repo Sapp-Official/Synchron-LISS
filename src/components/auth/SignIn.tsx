@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { next, sendOtp, signInWithGoogle, signInWithOtp } from "./actions";
+import { next, sendOtp, signInWithGoogle, signInWithOtp, signInWithPasskey } from "./actions";
 import { useRing } from "./AuthShell";
 import { useAuthOptions, useForwardSignedIn, useQuery } from "./hooks";
 import { explain, explainGoogle } from "./messages";
@@ -29,11 +29,14 @@ export const SignIn = ({ google }: { google: boolean }) => {
 };
 
 const SignInForm = ({ google, email, onSent }: { google: boolean; email: string; onSent: (email: string) => void }) => {
+  const router = useRouter();
+  const ring = useRing();
   const query = useQuery();
   const options = useAuthOptions(google);
   const [tried, setTried] = useState(false);
   const { formProps, noteRef, errors, note, busy, run, onSubmit } = useAuthForm(EMAIL_FIELDS, { signingIn: true });
   const [withGoogle, setWithGoogle] = useState(false);
+  const [withPasskey, setWithPasskey] = useState(false);
   const params = new URLSearchParams(query);
   const googleError = tried ? null : params.get("error");
 
@@ -44,6 +47,17 @@ const SignInForm = ({ google, email, onSent }: { google: boolean; email: string;
     onSent(email);
   });
 
+  const passkey = () => {
+    setWithPasskey(true);
+    setTried(true);
+    run(async () => {
+      const { problem } = await signInWithPasskey();
+      if (problem) return explain(problem, navigator.onLine);
+      ring({ busy: false, done: true });
+      router.replace(next());
+    }).finally(() => setWithPasskey(false));
+  };
+
   return (
     <Step
       title="Continue with email."
@@ -51,16 +65,19 @@ const SignInForm = ({ google, email, onSent }: { google: boolean; email: string;
     >
       <form {...formProps} onSubmit={send} className="auth-form">
         <Field
-          name="email" label="Email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+          name="email" label="Email" type="email" inputMode="email" autoComplete="username webauthn" autoCapitalize="none" autoCorrect="off" spellCheck={false}
           defaultValue={email} error={errors.email?.text}
         />
         <div className="auth-actions">
-          <SubmitButton busy={busy && !withGoogle}>Send code</SubmitButton>
+          <SubmitButton busy={busy && !withGoogle && !withPasskey}>Send code</SubmitButton>
           {options.google && (
             <SubmitButton type="button" quiet busy={busy && withGoogle} onClick={() => { setWithGoogle(true); setTried(true); run(signInWithGoogle).finally(() => setWithGoogle(false)); }}>
               <GoogleMark /> Continue with Google
             </SubmitButton>
           )}
+          <SubmitButton type="button" quiet busy={busy && withPasskey} onClick={passkey}>
+            Sign in with passkey
+          </SubmitButton>
         </div>
         <FormNote noteRef={noteRef}>{note?.text ?? (googleError && explainGoogle(googleError).text)}</FormNote>
       </form>
