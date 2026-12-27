@@ -49,9 +49,20 @@ const Class = ({ block, known, state, progress, clock24, tasks = [] }: { block: 
         ) : (
           <span className={cx("text-lead font-medium", !now && "text-fg-2")}>{name}</span>
         )}
-        {lesson?.teacher && <span className="day__teacher">{lesson.teacher}</span>}
+        {lesson?.teacher && (
+          <span className={cx("day__teacher", lesson.teacherChanged && "day__changed")}>
+            {lesson.teacher}
+            {lesson.teacherChanged && " · Cover"}
+          </span>
+        )}
       </span>
-      {room && <span className={cx("day__room", room.length > 6 && "day__room--long")}>{sayRoom(room) !== room && <span className="sr-only">Room </span>}{room}</span>}
+      {room && (
+        <span className={cx("day__room", room.length > 6 && "day__room--long", lesson?.roomChanged && "day__changed")}>
+          {sayRoom(room) !== room && <span className="sr-only">Room </span>}
+          {room}
+          {lesson?.roomChanged && <span className="sr-only"> (room changed)</span>}
+        </span>
+      )}
       {tasks.length > 0 && <ul className="day__tasks">{tasks.map((t) => <TaskLine key={t.id} task={t} />)}</ul>}
     </li>
   );

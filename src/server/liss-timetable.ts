@@ -56,14 +56,21 @@ export const getLissTimetable = async (
       // A change is for one date, so it only touches that day of the cycle.
       const change = l.day === cycleDay ? variation.get(`${l.classCode}:${l.period}`) : undefined;
       const subject = (names.get(l.classCode) ?? l.classCode).slice(0, 60);
-      const teacherKey = (change?.teacherId ?? l.teacherId ?? "").split(",")[0].trim();
+      const baseTeacherKey = (l.teacherId ?? "").split(",")[0].trim();
+      const changeTeacherKey = (change?.teacherId ?? "").split(",")[0].trim();
+      const teacherKey = changeTeacherKey || baseTeacherKey;
+      const baseRoom = l.room ?? null;
+      const changeRoom = change?.room?.split(",")[0]?.trim() || null;
+      const room = changeRoom ?? baseRoom;
       return {
         week: day > 5 ? "B" : "A",
         weekday: ((day - 1) % 5) + 1,
         slotId: l.period.slice(0, 8),
         subjectId: subjectIds.get(subject)!,
         teacher: staffNames.get(teacherKey) ?? null,
-        room: change?.room?.split(",")[0] ?? l.room ?? null,
+        room,
+        ...(changeRoom && changeRoom !== baseRoom ? { roomChanged: true } : {}),
+        ...(changeTeacherKey && changeTeacherKey !== baseTeacherKey ? { teacherChanged: true } : {}),
       };
     }),
   } as Timetable;

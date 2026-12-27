@@ -107,6 +107,8 @@ export const lessonSchema = z.object({
   subjectId: z.string().min(1).max(40),
   teacher: z.string().trim().max(60).nullish(),
   room: z.string().trim().max(24).nullish(),
+  roomChanged: z.boolean().optional(),
+  teacherChanged: z.boolean().optional(),
 });
 export type Lesson = z.infer<typeof lessonSchema>;
 

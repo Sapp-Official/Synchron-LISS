@@ -12,6 +12,7 @@
 .day__teacher { display: block; font-size: var(--text-small); line-height: 1.125rem; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day__room { font-size: var(--text-lead); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.012em; text-align: right; max-width: 8rem; overflow-wrap: anywhere; }
 .day__room--long { font-size: var(--text-small); line-height: 1.125rem; letter-spacing: 0; max-width: 6rem; }
+.day__changed { color: var(--accent-ink); font-weight: 600; }
 
 .day__row[data-state="done"] { color: var(--fg-3); }
 /* The class is over but the homework isn't. */
