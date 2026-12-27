@@ -139,7 +139,7 @@ const OverviewSkeleton = () => (
 
 /** Is anything wrong, then how it's going. The title is the answer. */
 export const OverviewScreen = () => {
-  const { numbers, runs, bells, retry } = useOverview();
-  return <Loaded parts={[numbers, runs, bells]} retry={retry} skeleton={<OverviewSkeleton />}><Contents /></Loaded>;
+  const { numbers, bells, retry } = useOverview();
+  return <Loaded parts={[numbers, bells]} retry={retry} skeleton={<OverviewSkeleton />}><Contents /></Loaded>;
 };
 

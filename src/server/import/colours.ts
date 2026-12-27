@@ -1,4 +1,4 @@
-import type { CellColour } from "./reading";
+type CellColour = "red" | "orange" | "brown" | "yellow" | "khaki" | "lime" | "green" | "teal" | "cyan" | "blue" | "lavender" | "purple" | "magenta" | "pink" | "white" | "grey" | "black";
 
 /**
  * Gives each subject a colour from the app's palette. The list matches
