@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { eq, inArray, or } from "drizzle-orm";
-import { termAt, weekLetterAt } from "@/lib/timetable/engine";
+import { schoolYearFor, termAt, weekLetterAt } from "@/lib/timetable/engine";
 import { sydneyTime, weekdayOf } from "@/lib/timetable/time";
 import type { Timetable } from "@/lib/timetable/types";
 import type { Db } from "./db";
@@ -42,6 +42,8 @@ export const getLissTimetable = async (
     staffNames.set(personRow.teacherId, personRow.displayName);
     if (personRow.code) staffNames.set(personRow.code, personRow.displayName);
   }
+  const schoolData = await getSchoolData(db, person.schoolId);
+  const schoolYear = schoolYearFor(schoolData, date);
   const cycleDay = changes.length ? await cycleDayOf(db, person.schoolId, date) : null;
   const names = new Map(classes.map((c) => [c.classCode, c.className || c.subjectCode || c.classCode]));
   const variation = new Map(changes.map((c) => [`${c.classCode}:${c.period}`, c]));
@@ -49,7 +51,7 @@ export const getLissTimetable = async (
   const subjectIds = new Map(subjectNames.map((name) => [name, name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "class"]));
   return {
     yearGroup: person.yearGroup ?? 9,
-    schoolYear: Number(date.slice(0, 4)),
+    schoolYear,
     subjects: subjectNames.map((name, i) => ({ id: subjectIds.get(name)!, name, short: name.slice(0, 12), colour: i % 12 })),
     lessons: lessons.map((l) => {
       const day = Math.max(1, l.day);
