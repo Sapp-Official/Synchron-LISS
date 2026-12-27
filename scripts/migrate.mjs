@@ -16,6 +16,11 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 
+/**
+ * The LISS migration was first dated 26 April 2027. Anything made before then would look older than it, and be skipped without a word by
+ * a database that had run it, so that date is put right wherever it was written down.
+ */
+const MISDATED = { was: 1_808_700_000_000, is: 1_798_338_000_000 };
 const LOCK = 7_265_410; // any number, as long as it's always this one
 const root = path.dirname(import.meta.dirname);
 
@@ -41,6 +46,7 @@ const main = async () => {
     await client.query("set lock_timeout = '120s'");
     await client.query("select pg_advisory_lock($1)", [LOCK]);
     const before = await applied(client);
+    if (before) await client.query("update drizzle.__drizzle_migrations set created_at = $1 where created_at = $2", [MISDATED.is, MISDATED.was]);
     await migrate(drizzle(client), { migrationsFolder: path.join(root, "drizzle") });
     const count = (await applied(client)) - before;
     console.log(count ? `migrate: applied ${count} new ${count === 1 ? "file" : "files"}.` : "migrate: already up to date.");

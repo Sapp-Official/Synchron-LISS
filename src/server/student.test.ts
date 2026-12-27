@@ -10,6 +10,7 @@ import { DELETE as deleteTask, PUT as putTask } from "@/app/api/tasks/[id]/route
 import { DELETE as deleteTimetable, PUT as putTimetable } from "@/app/api/timetable/route";
 import { bundleSchema, type Task } from "@/lib/api/contract";
 import { sghs } from "@/lib/schools/sghs";
+import { yearNineOnly } from "@/test/year-nine";
 import { sampleTimetable } from "@/lib/timetable/fixtures";
 import { schoolYearFor } from "@/lib/timetable/engine";
 import { sydneyTime } from "@/lib/timetable/time";
@@ -37,6 +38,7 @@ const newTask = (values: Partial<Task> = {}): Task => ({
   ...values,
 });
 const put = (cookie: string, value: object, id = (value as Task).id) => call(putTask, { method: "PUT", params: { id }, body: value, cookie });
+const openOnlyYearNine = async () => (await getDb()).insert(schoolConfig).values({ schoolId: "sghs", data: yearNineOnly });
 const announce = async (values: Partial<typeof announcement.$inferInsert> = {}) => {
   const db = await getDb();
   const id = crypto.randomUUID();
@@ -146,6 +148,7 @@ describe("the profile", () => {
   });
 
   it("only takes year groups we have bells for", async () => {
+    await openOnlyYearNine();
     const { cookie } = await person({ yearGroup: null });
     expect((await patch(cookie, { yearGroup: 10 })).json.error).toEqual({ code: "bad_request", message: "We don't have Year 10's bell times yet." });
     expect((await patch(cookie, { yearGroup: 6 })).status).toBe(400);
@@ -169,7 +172,7 @@ describe("the profile", () => {
     await call(putTimetable, { method: "PUT", body: { timetable: sampleTimetable(thisYear - 1) }, cookie: old.cookie });
     await patch(old.cookie, { yearGroup: 10 });
     expect((await saved(old.cookie))?.yearGroup).toBe(9);
-    expect((await patch(old.cookie, { yearGroup: 11 })).status).toBe(400);
+    expect((await patch(old.cookie, { yearGroup: 11 })).status).toBe(400); // only 9 and 10 are open here
   });
 
   it("can't be used to become an admin or anyone else", async () => {
@@ -203,6 +206,7 @@ describe("the timetable", () => {
   });
 
   it("has to fit the bells and make sense", async () => {
+    await openOnlyYearNine();
     const { cookie } = await person();
     const good = sampleTimetable();
     const [lesson] = good.lessons;

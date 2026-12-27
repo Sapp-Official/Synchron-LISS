@@ -17,6 +17,6 @@ Set the LISS receiver credentials in the Vercel project environment:
 | `LISS_PASSWORD` | Provider password |
 | `LISS_HASH_SALT` | Long random HMAC key used to derive student and email hashes |
 
-Configure Atlantis Timetabling or Edval to POST JSON-RPC calls to `/api/liss`. Check connectivity with `liss.hello`. Local provider payloads can be exercised with `npm run test:liss` while the dev server is running and the four LISS variables are set locally.
+Configure Atlantis Timetabling or Edval to POST JSON-RPC calls to `/api/liss`. Check connectivity with `liss.hello`. A call that is refused or fails changes nothing. Local provider payloads can be exercised with `npm run test:liss` while the dev server is running and the four LISS variables are set locally.
 
 Student publish records are reduced in memory to HMAC hashes before database writes. Never use production student data in local tests.

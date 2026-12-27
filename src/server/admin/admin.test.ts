@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE as deleteAnnouncement, PATCH as patchAnnouncement } from "@/app/api/admin/announcements/[id]/route";
 import { GET as listAnnouncements, POST as postAnnouncement } from "@/app/api/admin/announcements/route";
 import { GET as audit } from "@/app/api/admin/audit/route";
@@ -15,6 +15,7 @@ import { GET as authOptions } from "@/app/api/auth-options/route";
 import { GET as bundle } from "@/app/api/bundle/route";
 import { adminFeedbackSchema, adminImportSchema, adminOverviewSchema, adminSchoolSchema, adminUsersSchema, announcementSchema, auditEntrySchema, type AdminUser, type AuditEntry } from "@/lib/api/contract";
 import { sghs } from "@/lib/schools/sghs";
+import { yearNineOnly } from "@/test/year-nine";
 import { addDays, sydneyTime } from "@/lib/timetable/time";
 import { getDb } from "@/server/db";
 import { dailyActive, feedback, importLog, importMonth, session, timetable, user } from "@/server/db/schema";
@@ -238,7 +239,7 @@ describe("the school", () => {
   });
 
   it("has to add up", async () => {
-    const { schedules, terms, days } = sghs.defaults;
+    const { schedules, terms, days } = yearNineOnly;
     const [term] = terms;
     const cases: [object, RegExp][] = [
       [{ schedules: [...schedules, { ...schedules[0], id: "again" }], terms, days }, /Year 9 is in two/],
@@ -316,7 +317,10 @@ it("adds up the numbers", async () => {
   await db.insert(importMonth).values({ schoolId: "sghs", month: monthOf(), spentMicros: 3_700 });
   const numbers = adminOverviewSchema.parse((await call(overview, { cookie })).json);
   expect(numbers.users).toMatchObject({ total: 2, newThisWeek: 1, withTimetable: 1, unconfirmedThisWeek: 0 });
-  expect(numbers.working).toEqual({ email: true, importing: true });
+  expect(numbers.working).toEqual({ email: true, importing: false });
+  for (const name of ["LISS_SCHOOL", "LISS_USERNAME", "LISS_PASSWORD", "LISS_HASH_SALT"]) vi.stubEnv(name, "set");
+  expect((await call(overview, { cookie })).json.working).toEqual({ email: true, importing: true });
+  vi.unstubAllEnvs();
   await person({ emailVerified: false });
   expect((await call(overview, { cookie })).json.users).toMatchObject({ total: 3, newThisWeek: 2, unconfirmedThisWeek: 1 });
   expect(numbers.users.activeToday).toBeGreaterThanOrEqual(1);

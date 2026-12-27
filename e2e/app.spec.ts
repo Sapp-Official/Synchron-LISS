@@ -259,10 +259,10 @@ test("it works offline, says so, and catches up", async ({ page, context }) => {
 test("someone new says who they are and goes on to their timetable", async ({ page }) => {
   await open(page, "/today?fixture=new").catch(() => {});
   await expect(page).toHaveURL(/\/welcome/);
-  await expect(page.getByRole("radio", { name: "Year 9" })).toBeChecked();
-  await expect(page.getByRole("radio", { name: "Year 10" })).toBeDisabled();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Type a name")).toBeVisible();
+  await expect(page.getByText("Choose your year.")).toBeVisible();
+  await page.getByRole("radio", { name: "Year 9" }).check();
   await page.getByLabel("What should we call you?").fill("Tess");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/import/);

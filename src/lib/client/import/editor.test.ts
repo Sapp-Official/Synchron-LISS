@@ -99,7 +99,7 @@ describe("moving", () => {
     const doubtful = { ...read, flags: [...read.flags, { key: "23", field: "slot" as const, message: "Check when this is." }] };
     const next = move(doubtful, "23", "24");
     expect(flagsAt(next, "23")).toEqual([]);
-    expect(flagsAt(next, "24").map((f) => f.field)).toEqual(["teacher", "room"]);
+    expect(flagsAt(next, "24").map((f) => f.field)).toEqual(["teacher"]);
   });
 });
 

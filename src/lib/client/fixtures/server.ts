@@ -20,7 +20,7 @@ import { adminReply, buildAdmin, showing, type AdminData } from "./admin";
  *   free         some free periods, and one short day
  *   early        a period 0 and a period 6
  *   long         long names, to see what breaks
- *   year-10      year 10 is open too, without a period 5
+ *   year-10      only years 9 and 10 are open, and 10 has no period 5. They haven't said which year they're in
  *   altered      today runs to different bells
  *   admin        an admin, with announcements waiting (and admin-new, admin-trouble: see admin.ts)
  *   offline, broken, slow   how it behaves when the network doesn't
@@ -83,6 +83,7 @@ const schoolFor = (scenario: string, date: string): SchoolData => {
   const school = structuredClone(sghs.defaults);
   if (scenario === "year-10") {
     const [nine] = school.schedules;
+    Object.assign(nine, { id: "sghs-year-9", name: "Year 9", yearGroups: [9] });
     school.schedules.push({ ...nine, id: "year-10", name: "Year 10", yearGroups: [10], slots: nine.slots.filter((slot) => slot.id !== "5") });
   }
   if (scenario !== "altered") return school;
@@ -138,7 +139,7 @@ const build = (scenario: string): Database => {
     user: {
       id: `student-${scenario}`, name: scenario === "new" ? "" : "Imogen Vale", email: "imogen.vale@example.com", emailVerified: true,
       role: admin ? "admin" : "student", yearGroup: scenario === "new" ? null : 9,
-      prefs: { theme: "system", accent: "blue", ambient: true, clock24: false, flipWeeks: false, yearCheckedFor: null }, createdAt: iso(400 * HOUR),
+      prefs: { theme: "system", accent: "blue", ambient: true, clock24: false, flipWeeks: false, yearCheckedFor: scenario === "year-10" ? null : schoolYearFor(school, date) }, createdAt: iso(400 * HOUR),
     },
     timetable, school, tasks: tasksFor(timetable, school, date), announcements: [],
     imports: { enabled: true, remainingToday: 5 }, serverTime: iso(),

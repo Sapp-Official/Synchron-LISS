@@ -1,5 +1,5 @@
 import { expect, test as base, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { sghs } from "../src/lib/schools/sghs";
+import { yearNineOnly } from "../src/test/year-nine";
 import type { SchoolData } from "../src/lib/timetable/types";
 
 /** What admins do, on the real server, and what their students see because of it. scripts/seed.ts makes the people. */
@@ -58,7 +58,7 @@ const save = async (page: Page) => {
   await expect(bar(page)).toHaveCount(0);
 };
 
-test.beforeEach(async ({ admin }) => put(admin, sghs.defaults));
+test.beforeEach(async ({ admin }) => put(admin, yearNineOnly));
 
 test("the overview says how things are", async ({ admin }) => {
   await admin.goto(`/admin?${at("09:20")}`);
@@ -323,13 +323,8 @@ test("feedback gets dealt with, and the switches work", async ({ admin }) => {
   await expect.poll(async () => (await (await admin.request.get("/api/auth-options")).json()).signups).toBe(false);
   await admin.getByRole("switch", { name: "Sign-ups" }).click();
   await expect(admin.getByText("Sign-ups are open")).toBeVisible();
-  await admin.getByLabel("The most to spend in a month").fill("7.5");
-  await admin.getByRole("button", { name: "Save" }).click();
-  await expect(admin.getByText("Importing stops at US$7.50 a month")).toBeVisible();
-  await admin.getByLabel("The most to spend in a month").fill("5");
-  await admin.getByRole("button", { name: "Save" }).click();
   await admin.goto("/admin/log");
-  await expect(admin.getByText("You changed the monthly cap from US$5.00 to US$7.50").first()).toBeVisible();
+  await expect(admin.getByText(/You (closed|turned off) sign-ups/i).first()).toBeVisible();
 });
 
 test("anyone else is turned away", async ({ student }) => {
@@ -360,7 +355,7 @@ test.describe("on a small phone", () => {
   test("every page fits, and can be got to", async ({ browser }) => {
     const page = await as(browser, "admin", { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
     await page.goto(`/admin?${at("09:20")}`);
-    for (const name of ["People", "Bells and dates", "Announcements", "Imports", "Feedback", "Settings", "Log", "Overview"]) {
+    for (const name of ["People", "Bells and dates", "Announcements", "Feedback", "Settings", "Log", "Overview"]) {
       await page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name }).click();
       await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name })).toHaveAttribute("aria-current", "page");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { sghs } from "@/lib/schools/sghs";
+import { yearNineOnly } from "@/test/year-nine";
 import { changesAsText, describeChanges, joinDays, sayRange, sayTimes } from "./changes";
 import type { BellSlot, SchoolData } from "./types";
 
-const base = sghs.defaults;
+const base = yearNineOnly;
 const edit = (change: (school: SchoolData) => void) => {
   const next = structuredClone(base);
   change(next);

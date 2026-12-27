@@ -1,8 +1,10 @@
 import { sghsSubjects } from "./sghs-subjects";
 import type { SchoolConfig } from "./types";
 
-// Year 9's bells, as given by a student. Other year groups run to different times, so they need schedules of their own
-// before they can be supported. Periods 0 and 6 sit outside the normal day and are read off the timetable's scale.
+// The school's own bells, which are the same for every year group and every day: https://sydneygirl-h.schools.nsw.gov.au/school-life/bell-times
+// (read on 27 December 2026). That page has one lunch, from 1:25 to 2:05, and the portal splits it into L1 and L2. Sport takes Hive's
+// place for Years 7 and 8 on Tuesday, and for Years 9 and 10 on Thursday. Periods 0 and 6 aren't on that page: they were read off a
+// timetable's scale, so they're only shown to someone with a class in them. If a year turns out to differ, give it a schedule of its own.
 //
 // Term dates and public holidays: NSW Department of Education, Eastern division, 2026 and 2027.
 // https://education.nsw.gov.au/schooling/calendars/2027
@@ -19,9 +21,9 @@ export const sghs: SchoolConfig = {
   defaults: {
     schedules: [
       {
-        id: "sghs-year-9",
-        name: "Year 9",
-        yearGroups: [9],
+        id: "sghs-bells",
+        name: "Whole school",
+        yearGroups: [7, 8, 9, 10, 11, 12],
         slots: [
           { id: "0", label: "Period 0", kind: "class", start: "07:50", end: "08:50", optional: true },
           { id: "1", label: "Period 1", kind: "class", start: "08:55", end: "09:55" },
