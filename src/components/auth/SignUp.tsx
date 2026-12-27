@@ -6,7 +6,7 @@ import { useState } from "react";
 import { next, sendOtp, signInWithGoogle, signInWithOtp } from "./actions";
 import { useRing } from "./AuthShell";
 import { fetchAuthOptions, useAuthOptions, useForwardSignedIn, useQuery } from "./hooks";
-import { explain, signupsAreClosed } from "./messages";
+import { explain } from "./messages";
 import { withNext } from "./next-path";
 import { ButtonLink, Field, FormNote, GoogleMark, Step, SubmitButton } from "./parts";
 import { useAuthForm } from "./use-auth-form";
@@ -57,7 +57,7 @@ const SignUpForm = ({ google, email, signInHref, onSent, onClosed }: FormProps) 
     if ((await fetchAuthOptions())?.signups === false) return void onClosed();
     const problem = await sendOtp(email);
     if (!problem) return void onSent(email);
-    if (problem.text === signupsAreClosed({ code: "SIGNUPS_CLOSED", status: 403, retryAfter: 0 })) return void onClosed();
+    if (problem.action === "sign-up-closed") return void onClosed();
     return problem;
   });
 

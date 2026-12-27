@@ -1,8 +1,8 @@
 import type { Problem } from "./client";
 
-export type Field = "name" | "email" | "password";
+export type Field = "name" | "email" | "password" | "otp";
 /** What to tell someone, and the field it's about if there is one. */
-export type Message = { text: string; field?: Field; action?: "sign-in" | "reset" };
+export type Message = { text: string; field?: Field; action?: "sign-in" | "reset" | "sign-up-closed" };
 
 export const MAX_NAME = 40;
 export const MIN_PASSWORD = 8;
@@ -18,6 +18,7 @@ const wait = (seconds: number) => {
 export const explain = ({ code, status, retryAfter }: Problem, online = true): Message => {
   if (status === 429) return { text: `Too many tries. ${wait(retryAfter)}` };
   if (!online) return { text: "You’re offline. Connect to the internet, then try again." };
+  if (signupsAreClosed({ code, status, retryAfter })) return { text: "Sign-ups are closed at the moment.", action: "sign-up-closed" };
   switch (code) {
     case "NO_CONNECTION": return { text: "We couldn’t reach Synchron. Check your connection, then try again." };
     case "INVALID_EMAIL_OR_PASSWORD": return { text: "That email and password don’t match.", field: "password" };
@@ -63,4 +64,5 @@ export const checkField = (field: Field, value: string, signingIn = false): stri
     if (!signingIn && value.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`;
     if (value.length > MAX_PASSWORD) return `Use ${MAX_PASSWORD} characters or fewer.`;
   }
+  if (field === "otp" && !/^\d{6}$/.test(value.trim())) return "Enter the 6-digit code.";
 };
