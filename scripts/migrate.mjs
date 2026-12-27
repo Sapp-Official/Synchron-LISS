@@ -26,13 +26,14 @@ const root = path.dirname(import.meta.dirname);
 
 const main = async () => {
   if (!process.env.VERCEL && existsSync(path.join(root, ".env.local"))) process.loadEnvFile(path.join(root, ".env.local"));
-  const { DATABASE_URL, DATABASE_URL_UNPOOLED, VERCEL_ENV, MIGRATE_PREVIEWS } = process.env;
+  const { VERCEL_ENV, MIGRATE_PREVIEWS } = process.env;
 
   if (VERCEL_ENV === "preview" && MIGRATE_PREVIEWS !== "1") {
     console.log("migrate: this is a preview, so the database was left alone. Set MIGRATE_PREVIEWS=1 if previews have their own.");
     return;
   }
-  const pooled = DATABASE_URL_UNPOOLED || DATABASE_URL;
+  const pooled = process.env.DATABASE_URL_UNPOOLED || process.env.LISS_POSTGRES_URL_NON_POOLING
+    || process.env.DATABASE_URL || process.env.LISS_DATABASE_URL || process.env.LISS_POSTGRES_PRISMA_URL;
   if (!pooled) {
     console.log("migrate: DATABASE_URL isn't set, so there's nothing to do yet. Add a database, then deploy again.");
     return;

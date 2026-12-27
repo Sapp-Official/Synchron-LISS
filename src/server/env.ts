@@ -12,7 +12,8 @@ const read = (name: string) => process.env[name]?.trim() || undefined;
 
 export const isProduction = () => process.env.NODE_ENV === "production";
 
-export const databaseUrl = () => read("DATABASE_URL");
+// Neon integrations can prefix injected variables with the project name (LISS_ here).
+export const databaseUrl = () => read("DATABASE_URL") ?? read("LISS_DATABASE_URL") ?? read("LISS_POSTGRES_PRISMA_URL");
 
 /** Where development keeps its database. Somewhere else for tests in a browser, so they don't touch what you're working with. */
 export const localDataDir = () => read("LOCAL_DATA_DIR") ?? ".data";
