@@ -1,5 +1,5 @@
 import { expect, test as base, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { sghs } from "../src/lib/schools/sghs";
+import { yearNineOnly } from "../src/test/year-nine";
 import type { SchoolData } from "../src/lib/timetable/types";
 
 /** What admins do, on the real server, and what their students see because of it. scripts/seed.ts makes the people. */
@@ -58,7 +58,7 @@ const save = async (page: Page) => {
   await expect(bar(page)).toHaveCount(0);
 };
 
-test.beforeEach(async ({ admin }) => put(admin, sghs.defaults));
+test.beforeEach(async ({ admin }) => put(admin, yearNineOnly));
 
 test("the overview says how things are", async ({ admin }) => {
   await admin.goto(`/admin?${at("09:20")}`);

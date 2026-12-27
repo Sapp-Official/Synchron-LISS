@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { SchoolUsage } from "@/lib/api/contract";
-import { sghs } from "@/lib/schools/sghs";
+import { yearNineOnly } from "@/test/year-nine";
 import type { SchoolData } from "@/lib/timetable/types";
 import { dayDoubt, effects, mergeSchools, nextDayBack, nextTerm, onDay, schoolProblems, settleLetter, termDoubts, termProblems, termWeeks, usualBells, weekdaysBetween, weekNow, weekOneChoices } from "./school";
 
-const base = sghs.defaults;
+const base = yearNineOnly;
 const edit = (change: (school: SchoolData) => void) => {
   const next = structuredClone(base);
   change(next);

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { sghs } from "@/lib/schools/sghs";
+import { yearNineOnly } from "@/test/year-nine";
 import { mergeWeek, moveToYear } from "@/lib/timetable/engine";
 import { sampleTimetable } from "@/lib/timetable/fixtures";
 import type { SchoolData } from "@/lib/timetable/types";
 import { classesWithoutPeriod, yearPatch, yearToAsk } from "./year";
 
-const [nine] = sghs.defaults.schedules;
-const withTen = (slots = nine.slots): SchoolData => ({ ...sghs.defaults, schedules: [nine, { ...nine, id: "ten", yearGroups: [10], slots }] });
+const [nine] = yearNineOnly.schedules;
+const withTen = (slots = nine.slots): SchoolData => ({ ...yearNineOnly, schedules: [nine, { ...nine, id: "ten", yearGroups: [10], slots }] });
 type Known = Parameters<typeof yearToAsk>[0];
 const student = (yearGroup: number | null, yearCheckedFor: number | null = null, school = withTen()): Known =>
   ({ school, timetable: sampleTimetable(2027), user: { yearGroup, prefs: { yearCheckedFor } } }) as unknown as Known;
@@ -19,11 +19,11 @@ describe("asking which year someone's in", () => {
     expect(yearToAsk(student(9), "2027-02-03")).toEqual({ next: 10, schoolYear: 2027 });
   });
   it("doesn't count an answer given when there was only one to give", () => {
-    expect(yearPatch(sghs.defaults, 9, "2026-12-26")).toEqual({ yearGroup: 9 });
+    expect(yearPatch(yearNineOnly, 9, "2026-12-26")).toEqual({ yearGroup: 9 });
     expect(yearPatch(withTen(), 9, "2026-12-26")).toEqual({ yearGroup: 9, prefs: { yearCheckedFor: 2027 } });
   });
   it("waits until the next year is open, and never goes past Year 12", () => {
-    expect(yearToAsk(student(9, null, sghs.defaults), "2027-02-03")).toBeNull();
+    expect(yearToAsk(student(9, null, yearNineOnly), "2027-02-03")).toBeNull();
     expect(yearToAsk(student(10), "2027-02-03")).toBeNull();
     expect(yearToAsk(student(12), "2027-02-03")).toBeNull();
     expect(yearToAsk(student(null), "2027-02-03")).toBeNull();

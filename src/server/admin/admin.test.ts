@@ -15,6 +15,7 @@ import { GET as authOptions } from "@/app/api/auth-options/route";
 import { GET as bundle } from "@/app/api/bundle/route";
 import { adminFeedbackSchema, adminImportSchema, adminOverviewSchema, adminSchoolSchema, adminUsersSchema, announcementSchema, auditEntrySchema, type AdminUser, type AuditEntry } from "@/lib/api/contract";
 import { sghs } from "@/lib/schools/sghs";
+import { yearNineOnly } from "@/test/year-nine";
 import { addDays, sydneyTime } from "@/lib/timetable/time";
 import { getDb } from "@/server/db";
 import { dailyActive, feedback, importLog, importMonth, session, timetable, user } from "@/server/db/schema";
@@ -238,7 +239,7 @@ describe("the school", () => {
   });
 
   it("has to add up", async () => {
-    const { schedules, terms, days } = sghs.defaults;
+    const { schedules, terms, days } = yearNineOnly;
     const [term] = terms;
     const cases: [object, RegExp][] = [
       [{ schedules: [...schedules, { ...schedules[0], id: "again" }], terms, days }, /Year 9 is in two/],

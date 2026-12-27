@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AdminImport, AdminOverview, AuditEntry } from "@/lib/api/contract";
-import { sghs } from "@/lib/schools/sghs";
+import { yearNineOnly } from "@/test/year-nine";
 import type { SchoolData } from "@/lib/timetable/types";
 import { failureJump, mattersFor, verdict } from "./health";
 import { figuresFor, reasonFor } from "./imports";
@@ -10,7 +10,7 @@ const NOW = Date.parse("2026-05-11T00:00:00Z"); // 10 am on a Monday in Sydney
 const TODAY = "2026-05-11";
 const HOUR = 3_600_000;
 
-const checked: SchoolData = { ...sghs.defaults, terms: sghs.defaults.terms.map((t) => ({ ...t, letterChecked: true })) };
+const checked: SchoolData = { ...yearNineOnly, terms: yearNineOnly.terms.map((t) => ({ ...t, letterChecked: true })) };
 const overview: AdminOverview = {
   users: { total: 120, newThisWeek: 20, activeToday: 60, withTimetable: 100, unconfirmedThisWeek: 1 },
   imports: { today: 2, thisMonth: 40, failedThisMonth: 2, spendCents: 20, capCents: 500, enabled: true },
@@ -54,7 +54,7 @@ describe("what needs someone", () => {
   });
 
   it("asks about the week letter when it's close enough to matter", () => {
-    const school = sghs.defaults;
+    const school = yearNineOnly;
     expect(matters({ school })[0].text).toBe("This week is showing as week B. That’s a guess until someone checks it.");
     expect(matters({ school, today: "2026-12-25" })[0].text).toBe("Term 1 2027 starts on week B. That’s a guess until someone checks it.");
     expect(ids({ school, today: "2026-12-18" })).toEqual([]);
@@ -63,7 +63,7 @@ describe("what needs someone", () => {
   });
 
   it("puts the worst first, and says how many", () => {
-    const list = matters({ school: sghs.defaults, overview: { openFeedback: 2, working: { email: false, importing: true } } });
+    const list = matters({ school: yearNineOnly, overview: { openFeedback: 2, working: { email: false, importing: true } } });
     expect(list.map((m) => m.tone)).toEqual(["danger", "warn", "info"]);
     expect(verdict(list)).toBe("Two things need you");
     expect(verdict(list.slice(1))).toBe("One thing to check");

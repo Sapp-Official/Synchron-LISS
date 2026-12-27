@@ -13,7 +13,11 @@ describe("school data", () => {
   it("is valid", () => {
     expect(() => schoolDataSchema.parse(school)).not.toThrow();
     expect(() => timetableSchema.parse(sampleTimetable())).not.toThrow();
-    expect(supportedYears(school)).toEqual([9]);
+    expect(supportedYears(school)).toEqual([7, 8, 9, 10, 11, 12]);
+  });
+  it("has the bells the school publishes", () => {
+    const times = Object.fromEntries(school.schedules[0].slots.filter((s) => !s.optional).map((s) => [s.id, `${s.start}-${s.end}`]));
+    expect(times).toEqual({ 1: "08:55-09:55", 2: "10:00-11:00", R1: "11:00-11:20", 3: "11:20-12:20", 4: "12:25-13:25", L1: "13:25-13:45", L2: "13:45-14:05", HR: "14:05-14:20", 5: "14:20-15:20" });
   });
   it("starts every term's week 1 on a Monday no later than the first day", () => {
     for (const term of school.terms) {
