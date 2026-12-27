@@ -50,9 +50,9 @@ export async function POST(request: Request) {
   const method = typeof input.method === "string" ? input.method : "";
   if (!method) return fault(input, -32600, "Invalid Request");
   const params = Array.isArray(input.params) ? input.params : [];
-  if (method === "liss.hello") return rpc(input, { SIS: "Synchron", LissVersion: 10000 });
+  if (method === "liss.hello") return rpc(input, { ProtocolVersion: "2.0", ServerName: "Synchron LISS Receiver", SIS: "Synchron", LissVersion: 10000 });
   const auth = obj(params[0]);
-  const schoolOk = equal(auth.School, process.env.LISS_SCHOOL);
+  const schoolOk = equal(auth.School, process.env.LISS_SCHOOL_CODE ?? process.env.LISS_SCHOOL);
   const userOk = equal(auth.UserName, process.env.LISS_USERNAME);
   const passwordOk = equal(auth.Password, process.env.LISS_PASSWORD);
   const authenticated = schoolOk && userOk && passwordOk;
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
       case "liss.publishStudents": {
         const salt = process.env.LISS_HASH_SALT;
         if (!salt) return fault(input, -32603, "Server configuration error", 500);
-        const values = once(rows.filter((r) => str(r, "StudentId") && str(r, "Email").trim()).map((r) => ({ studentIdHash: hash(salt, str(r, "StudentId")), emailHash: hash(salt, str(r, "Email").trim().toLowerCase()) })), (r) => r.studentIdHash);
+        const values = once(rows.filter((r) => str(r, "StudentId", "StudentCode") && str(r, "Email").trim()).map((r) => ({ studentIdHash: hash(salt, str(r, "StudentId", "StudentCode")), emailHash: hash(salt, str(r, "Email").trim().toLowerCase()) })), (r) => r.studentIdHash);
         discardPayload();
         if (sent && !values.length) return useless();
         await db.transaction(async (tx) => {
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
         const salt = process.env.LISS_HASH_SALT;
         if (!salt) return fault(input, -32603, "Server configuration error", 500);
         const today = sydneyTime().date;
-        const everything = rows.filter((r) => str(r, "StudentId") && str(r, "ClassCode")).map((r) => ({ studentIdHash: hash(salt, str(r, "StudentId")), classCode: str(r, "ClassCode"), ends: dateKey(field(r, "EndDate")) }));
+        const everything = rows.filter((r) => str(r, "StudentId", "StudentCode") && str(r, "ClassCode")).map((r) => ({ studentIdHash: hash(salt, str(r, "StudentId", "StudentCode")), classCode: str(r, "ClassCode"), ends: dateKey(field(r, "EndDate")) }));
         discardPayload();
         if (sent && !everything.length) return useless();
         const students = [...new Set(everything.map((r) => r.studentIdHash))];
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
         return rpc(input, "");
       }
       case "liss.publishClasses": {
-        const values = once(rows.filter((r) => str(r, "ClassCode")).map((r) => ({ classCode: str(r, "ClassCode"), className: str(r, "ClassName", "CourseName"), subjectCode: str(r, "SubjectCode", "CourseCode") })), (r) => r.classCode);
+        const values = once(rows.filter((r) => str(r, "ClassCode")).map((r) => ({ classCode: str(r, "ClassCode"), className: str(r, "ClassName", "CourseName", "SubjectName"), subjectCode: str(r, "SubjectCode", "CourseCode") })), (r) => r.classCode);
         discardPayload();
         if (sent && !values.length) return useless();
         await db.transaction(async (tx) => {
