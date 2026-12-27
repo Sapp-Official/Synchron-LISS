@@ -65,11 +65,24 @@ export const beforeAuth = createAuthMiddleware(async (ctx) => {
       return { context: { body: { name: parsed.data.name, email: parsed.data.email } } };
     }
 
-    case "/request-password-reset":
-    case "/send-verification-email": {
+    case "/email-otp/send-verification-otp": {
       const email = emailSchema.safeParse(ctx.body?.email);
       if (!email.success) throw new APIError("BAD_REQUEST", { code: "INVALID_EMAIL", message: "Check your email address." });
+      await getSettings(schoolForHost(ctx.headers?.get("host")).id);
       await allowEmailTo(email.data);
+      return { context: { body: { email: email.data } } };
+    }
+
+    case "/sign-in/email-otp": {
+      const email = emailSchema.safeParse(ctx.body?.email);
+      if (!email.success) return; // Better Auth turns it down
+      const { signupsEnabled } = await getSettings(schoolForHost(ctx.headers?.get("host")).id);
+      const found = await ctx.context.internalAdapter.findUserByEmail(email.data);
+      if (!found && !signupsEnabled) throw new APIError("FORBIDDEN", SIGNUPS_CLOSED);
+      const ip = ctx.headers?.get("x-forwarded-for") ?? "";
+      const verdicts = await Promise.all([consume("guess-here", `${email.data} ${ip}`, GUESSES_HERE), consume("guess", email.data, GUESSES)]);
+      const blocked = verdicts.find((verdict) => !verdict.allowed);
+      if (blocked) throw tooMany(blocked.retryAfter);
       return { context: { body: { email: email.data } } };
     }
 

@@ -8,6 +8,14 @@ const online = () => navigator.onLine;
 const afterVerifying = () => withNext("/verify-email?done=1", window.location.search);
 export const next = () => nextPath(new URLSearchParams(window.location.search).get("next"));
 
+export const sendOtp = async (email: string): Promise<Message | undefined> => {
+  const { problem } = await attempt(() => authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" }));
+  return problem ? explain(problem, online()) : undefined;
+};
+
+export const signInWithOtp = (values: { email: string; otp: string }) =>
+  attempt(() => authClient.signIn.emailOtp({ email: values.email, otp: values.otp }));
+
 export const signUp = (values: { name: string; email: string; password: string }) =>
   attempt(() => authClient.signUp.email({ ...values, callbackURL: afterVerifying() }));
 

@@ -2,17 +2,18 @@ import "server-only";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, isAPIError } from "better-auth/api";
+import { emailOTP } from "better-auth/plugins";
 import { schoolForHost } from "@/lib/schools";
 import { getDb, type Db } from "../db";
 import * as schema from "../db/schema";
 import { authSecret, googleCredentials, isProduction } from "../env";
-import { sendPasswordReset, sendSignUpNotice, sendVerification } from "../email";
+import { sendOtp } from "../email";
 import { background } from "../background";
 import { consume } from "../http/rate-limit";
 import { log } from "../log";
 import { settingsReadWithin } from "../school";
 import { allowedHosts, protocol, trustedOrigins } from "./origins";
-import { afterAuth, beforeAuth, finishReset, removeUnverified, SIGNUPS_CLOSED, verifiedJustNow } from "./hooks";
+import { afterAuth, beforeAuth, removeUnverified, SIGNUPS_CLOSED } from "./hooks";
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
@@ -30,6 +31,12 @@ const UNUSED = [
   "/get-access-token",
   "/refresh-token",
   "/update-session",
+  "/sign-up/email",
+  "/sign-in/email",
+  "/request-password-reset",
+  "/reset-password",
+  "/change-password",
+  "/send-verification-email",
   "/error", // ours is /sign-in?error=
   "/ok",
 ];
@@ -60,25 +67,22 @@ const create = (db: Db) => {
     },
 
     emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: true,
-      minPasswordLength: 8,
-      maxPasswordLength: 128,
-      revokeSessionsOnPasswordReset: true,
-      resetPasswordTokenExpiresIn: HOUR / 2,
-      // Sent after the response, so how long it takes doesn't say whether the address has an account.
-      sendResetPassword: async ({ user, url }) => background("email.reset", () => sendPasswordReset(user, url)),
-      onPasswordReset: async ({ user }) => finishReset(user.id),
-      onExistingUserSignUp: async ({ user }, request) => background("email.notice", () => sendSignUpNotice(user, request)),
+      enabled: false,
     },
-    emailVerification: {
-      sendOnSignUp: true,
-      sendOnSignIn: false,
-      autoSignInAfterVerification: false, // afterAuth does it, in the browser that signed up
-      expiresIn: DAY,
-      sendVerificationEmail: async ({ user, url }) => background("email.verify", () => sendVerification(user, url)),
-      afterEmailVerification: async (user, request) => verifiedJustNow(request, user.id),
-    },
+
+    plugins: [
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 600,
+        allowedAttempts: 3,
+        sendVerificationOnSignUp: false,
+        overrideDefaultEmailVerification: true,
+        storeOTP: "hashed",
+        async sendVerificationOTP({ email, otp }) {
+          background("email.otp", () => sendOtp(email, otp));
+        },
+      }),
+    ],
 
     socialProviders: google
       ? {
@@ -113,13 +117,10 @@ const create = (db: Db) => {
       max: 120,
       customRules: {
         "/get-session": false,
-        "/sign-in/email": { window: 60, max: 60 },
+        "/email-otp/send-verification-otp": { window: HOUR, max: 30 },
+        "/sign-in/email-otp": { window: 60, max: 60 },
+        "/email-otp/verify-email": { window: 60, max: 60 },
         "/sign-in/social": { window: 60, max: 60 },
-        "/sign-up/email": { window: HOUR, max: 60 },
-        "/request-password-reset": { window: HOUR, max: 20 },
-        "/send-verification-email": { window: HOUR, max: 30 },
-        "/reset-password": { window: 600, max: 60 },
-        "/change-password": { window: 600, max: 60 },
       },
       customStorage: {
         consume: (key, rule) => consume("ip", key, { max: rule.max, seconds: rule.window }),

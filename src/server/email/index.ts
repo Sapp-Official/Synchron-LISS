@@ -3,7 +3,7 @@ import { Resend } from "resend";
 import { siteFor } from "../auth/origins";
 import { ConfigError, emailFrom, isProduction, resendKey } from "../env";
 import { log } from "../log";
-import { resetEmail, signUpNoticeEmail, verifyEmail, type Email } from "./templates";
+import { otpEmail, resetEmail, signUpNoticeEmail, verifyEmail, type Email } from "./templates";
 
 /** Emails go through Resend. Without a key, development prints them to the console and production refuses to pretend. */
 
@@ -22,6 +22,7 @@ export const emailWorks = () => {
   return Date.now() - failedAt > RESTING_MS;
 };
 
+export const sendOtp = (email: string, otp: string) => send(email, otpEmail(otp));
 export const sendVerification = (user: { email: string }, url: string) => send(user.email, verifyEmail(url));
 export const sendPasswordReset = (user: { email: string }, url: string) => send(user.email, resetEmail(url));
 export const sendSignUpNotice = (user: { email: string }, request: Request | undefined) => send(user.email, signUpNoticeEmail(siteFor(request)));

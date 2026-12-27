@@ -7,6 +7,19 @@ export type Email = { subject: string; text: string; html: string };
 
 type Content = { subject: string; heading: string; body: string[]; button: { label: string; url: string }; after: string };
 
+export const otpEmail = (otp: string, expiresInMinutes = 10) => {
+  const heading = "Sign in to Synchron";
+  const body = [
+    `Enter this code to verify your email and sign in. It works once, for ${expiresInMinutes} minutes.`,
+  ];
+  const after = "If you didn't ask for this, ignore it and nothing will happen.";
+  return {
+    subject: `Your Synchron code: ${otp}`,
+    text: [heading, otp, ...body, after, "Synchron"].join("\n\n"),
+    html: codePage(heading, body, otp, after),
+  };
+};
+
 export const verifyEmail = (url: string) =>
   compose({
     subject: "Confirm your email for Synchron",
@@ -50,6 +63,31 @@ const PAPER = "#fffdf8";
 const LINE = "#e6decf";
 
 const paragraph = (text: string, style = "") => `<p style="margin:0 0 16px;font:400 16px/1.55 ${FONT};color:${INK};${style}">${escape(text)}</p>`;
+
+const codePage = (heading: string, body: string[], otp: string, after: string) => `<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${escape(heading)}</title>
+</head>
+<body style="margin:0;padding:0;background:${CREAM};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM};">
+<tr><td align="center" style="padding:40px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+<tr><td style="padding:0 4px 20px;font:600 15px/1 ${FONT};color:${INK};letter-spacing:-0.01em;">Synchron<span style="color:${SOFT};letter-spacing:3px;" aria-hidden="true">&nbsp;&middot;&middot;&middot;&middot;&middot;</span></td></tr>
+<tr><td style="background:${PAPER};border:1px solid ${LINE};border-radius:16px;padding:32px 28px 16px;">
+<h1 style="margin:0 0 12px;font:600 24px/1.25 ${FONT};letter-spacing:-0.02em;color:${INK};">${escape(heading)}</h1>
+${body.map((text) => paragraph(text)).join("\n")}
+<p style="margin:12px 0 24px;padding:14px 18px;background:${CREAM};border:1px solid ${LINE};border-radius:12px;font:600 28px/1.2 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;letter-spacing:6px;text-align:center;color:${INK};">${escape(otp)}</p>
+${paragraph(after, `font-size:14px;color:${SOFT};`)}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
 
 // Tables and inline styles, because that's what email clients agree on. The row of dots is text, so there's nothing to load.
 const page = (heading: string, body: string[], button: Content["button"], after: string) => `<!doctype html>

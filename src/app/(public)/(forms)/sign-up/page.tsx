@@ -4,7 +4,7 @@ import { SignUp } from "@/components/auth/SignUp";
 
 export const metadata: Metadata = {
   title: "Create your account",
-  description: "Make a Synchron account, then add your timetable by hand or through your school’s LISS sync.",
+  description: "Make a Synchron account to see your timetable synced through your school’s LISS feed.",
   alternates: { canonical: "/sign-up" },
 };
 

@@ -1,10 +1,8 @@
 import { eq, inArray, or } from "drizzle-orm";
 import { createHmac } from "node:crypto";
 import { sydneyTime } from "@/lib/timetable/time";
-import { timetablePutSchema } from "@/lib/api/contract";
-import { classMembership, dailyVariation, lissClass, studentIdentity, teacher, timetable, timetableLesson } from "@/server/db/schema";
+import { classMembership, dailyVariation, lissClass, studentIdentity, teacher, timetableLesson } from "@/server/db/schema";
 import { route } from "@/server/http/route";
-import { saveTimetable } from "@/server/timetables";
 
 export const GET = route({ access: "user", brake: { name: "timetable-read", max: 60, seconds: 60 } }, async ({ db, user, url }) => {
   const salt = process.env.LISS_HASH_SALT;
@@ -46,10 +44,11 @@ export const GET = route({ access: "user", brake: { name: "timetable-read", max:
   return { timetable: timetableData };
 });
 
-export const PUT = route({ access: "user", body: timetablePutSchema, maxBytes: 64_000 }, async ({ db, user, body }) => ({
-  timetable: await saveTimetable(db, user.id, user.schoolId, body.timetable),
-}));
+const lissOnly = () =>
+  Response.json(
+    { code: "LISS_ONLY", message: "Timetables are synced through LISS and can't be edited manually." },
+    { status: 405, headers: { Allow: "GET" } },
+  );
 
-export const DELETE = route({ access: "user" }, async ({ db, user }) => {
-  await db.delete(timetable).where(eq(timetable.userId, user.id));
-});
+export const PUT = lissOnly;
+export const DELETE = lissOnly;
