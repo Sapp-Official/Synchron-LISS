@@ -96,6 +96,51 @@ export const timetable = pgTable("timetable", {
   updatedAt: updated(),
 });
 
+// LISS data is isolated from account records. Student identifiers are keyed HMACs only.
+export const teacher = pgTable("teachers", {
+  teacherId: text("teacher_id").primaryKey(),
+  code: text("code").notNull().default(""),
+  displayName: text("display_name").notNull(),
+});
+export const studentIdentity = pgTable("student_identities", {
+  studentIdHash: text("student_id_hash").primaryKey(),
+  emailHash: text("email_hash").notNull(),
+}, (t) => [index("student_identity_email_idx").on(t.emailHash)]);
+export const classMembership = pgTable("class_memberships", {
+  studentIdHash: text("student_id_hash").notNull(),
+  classCode: text("class_code").notNull(),
+}, (t) => [primaryKey({ columns: [t.studentIdHash, t.classCode] }), index("class_membership_class_idx").on(t.classCode)]);
+export const lissClass = pgTable("liss_classes", {
+  classCode: text("class_code").primaryKey(),
+  className: text("class_name").notNull().default(""),
+  subjectCode: text("subject_code").notNull().default(""),
+});
+export const timetableLesson = pgTable("timetable_lessons", {
+  classCode: text("class_code").notNull(),
+  day: integer("day").notNull(),
+  period: text("period").notNull(),
+  startTime: text("start_time"),
+  endTime: text("end_time"),
+  room: text("room"),
+  teacherId: text("teacher_id"),
+}, (t) => [primaryKey({ columns: [t.classCode, t.day, t.period] }), index("timetable_lesson_class_idx").on(t.classCode)]);
+export const dailyVariation = pgTable("daily_variations", {
+  date: text("date").notNull(),
+  period: text("period").notNull(),
+  classCode: text("class_code").notNull(),
+  room: text("room"),
+  teacherId: text("teacher_id"),
+  replacing: text("replacing"),
+}, (t) => [primaryKey({ columns: [t.date, t.period, t.classCode] })]);
+export const lissBellTime = pgTable("liss_bell_times", {
+  id: text("id").primaryKey(),
+  data: jsonb("data").notNull(),
+});
+export const lissCalendar = pgTable("liss_calendar", {
+  id: text("id").primaryKey(),
+  data: jsonb("data").notNull(),
+});
+
 /** The browser makes the id, so it's only unique within one person's tasks. Someone else using the same id gets their own row. */
 export const task = pgTable(
   "task",
@@ -166,7 +211,7 @@ export const announcementDismissal = pgTable(
 // ---- Importing -------------------------------------------------------------------------------------------------------
 
 /**
- * One row per screenshot sent to be read: what it cost and whether it worked, never what was in it. When someone deletes
+ * Legacy timetable-entry usage summary. It contains no image or timetable content. When someone deletes
  * their account the row stays, with nothing left to say whose it was.
  */
 export const importLog = pgTable(

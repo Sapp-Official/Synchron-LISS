@@ -5,7 +5,7 @@ import { LandingPage } from "@/components/landing/LandingPage";
 import { hasSessionCookie } from "@/components/auth/session-cookie";
 import { sydneyTime } from "@/lib/timetable/time";
 
-const description = "Your timetable, live. Add it with one screenshot, for Sydney Girls High School.";
+const description = "Your timetable, live. For Sydney Girls High School.";
 
 export const metadata: Metadata = {
   description,

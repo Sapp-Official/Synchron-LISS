@@ -1,12 +1,11 @@
 import type { AdminImport, AdminOverview, SchoolUsage } from "@/lib/api/contract";
 import { termName } from "@/lib/timetable/changes";
 import { supportedYears } from "@/lib/timetable/engine";
-import { addDays, daysBetween } from "@/lib/timetable/time";
+import { daysBetween } from "@/lib/timetable/time";
 import type { SchoolData } from "@/lib/timetable/types";
-import { dayMonth, longDate, plural } from "../format";
+import { longDate, plural } from "../format";
 import { figuresFor } from "./imports";
 import { sortTerms, weekNow } from "./school";
-import { dollars } from "./words";
 
 /** Whether anything needs someone. Worst first. Pure, so every warning can be tested. */
 
@@ -15,7 +14,6 @@ export type Matter = { id: string; tone: "danger" | "warn" | "info"; text: strin
 type Sources = { overview: AdminOverview; school: SchoolData; usage: SchoolUsage; imports: AdminImport[]; now: number; today: string };
 
 const HOUR = 3_600_000;
-const NEAR_CAP = 0.75;
 const RUNNING_OUT = 60;
 /** How far ahead a term has to be before it's too early to ask about its weeks. */
 const ASK_AHEAD = 45;
@@ -47,15 +45,8 @@ const letters = ({ school, usage, today }: Sources): Matter | null => {
   };
 };
 
-const money = ({ overview: { imports, working }, today }: Sources): Matter[] => {
-  const { spendCents, capCents, enabled } = imports;
-  const nextMonth = `${addDays(`${today.slice(0, 7)}-28`, 4).slice(0, 7)}-01`;
-  if (!working.importing) return [{ id: "import-key", tone: "warn", text: "Importing isn’t set up, so students can only add classes by hand. It needs an OpenAI key in Vercel." }];
-  if (!enabled) return [{ id: "paused", tone: "warn", text: "Importing is switched off. Students can only add classes by hand.", action: { label: "Settings", href: "/admin/settings" } }];
-  if (spendCents >= capCents) return [{ id: "cap", tone: "danger", text: `Importing has stopped, because this month’s ${dollars(capCents)} is spent. It starts again on ${dayMonth(nextMonth)}.`, action: { label: "Change the cap", href: "/admin/settings" } }];
-  if (spendCents < capCents * NEAR_CAP) return [];
-  const left = daysBetween(today, nextMonth);
-  return [{ id: "near-cap", tone: "warn", text: `${dollars(spendCents)} of this month’s ${dollars(capCents)} for importing is spent, with ${plural(left, "day")} to go.`, action: { label: "Change the cap", href: "/admin/settings" } }];
+const money = ({ overview: { working } }: Sources): Matter[] => {
+  return working.importing ? [] : [{ id: "liss-config", tone: "warn", text: "School timetable sync is not configured. Students can still add classes by hand.", action: { label: "Settings", href: "/admin/settings" } }];
 };
 
 const calendar = ({ school, usage, today }: Sources): Matter[] => {

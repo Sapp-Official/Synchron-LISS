@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const LEAD = "Your timetable, live. Add it with one screenshot, for Sydney Girls High School.";
+const LEAD = "Your timetable, live. Add it by hand or through school sync, for Sydney Girls High School.";
 const progress = (page: Page) => page.locator(".lp").evaluate(el => Number(el.style.getPropertyValue("--lp-t")));
 
 /** Collects anything the page complains about, hydration mismatches included. */

@@ -46,7 +46,7 @@ export const WelcomeScreen = () => {
     if (!name.trim() || !chosen) return;
     setGoing(true);
     store.patchProfile({ name: name.trim(), ...yearPatch(bundle.school, Number(chosen), today) });
-    // Reading a screenshot needs to know the year, so let that arrive first. Without a connection it waits in the outbox instead.
+    // The editor uses the saved school year and bells, so let the profile update arrive first.
     await Promise.race([store.settled(), new Promise((resolve) => setTimeout(resolve, 5000))]);
     router.push("/import");
   };
@@ -57,7 +57,7 @@ export const WelcomeScreen = () => {
     <main className="mx-auto grid min-h-dvh w-full max-w-[29rem] content-center px-5 py-12">
       <DayMark size={40} />
       <h1 className="mt-7 text-title font-semibold max-md:text-[1.875rem] max-md:leading-9">First, two things</h1>
-      <p className="mt-2 text-pretty text-fg-2">Then you’ll add your timetable, from a screenshot or by hand.</p>
+      <p className="mt-2 text-pretty text-fg-2">Then you can add your timetable by hand or wait for your school’s timetable sync.</p>
       <form className="mt-8 grid gap-7" onSubmit={(e) => { e.preventDefault(); void go(); }} noValidate>
         <Field label="What should we call you?" error={asked && !name.trim() ? "Type a name. It can be a nickname." : null}>
           <Input value={name} onChange={(e) => setTyped(e.target.value)} maxLength={40} autoComplete="given-name" enterKeyHint="next" />

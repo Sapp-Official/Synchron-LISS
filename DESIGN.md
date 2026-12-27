@@ -69,7 +69,7 @@ subject shouts. Text on a fill is at least 7:1; a solid is at least 3.3:1 on the
 | 11 | Pink | 358 | `.318 .052` / `.745 .124` | `.888 .047` / `.610 .131` |
 
 Values are `L C` at that hue. Ink is `.87 .066` on dark and `.38 .08` on light. The list, with `nearestColour(hue, chroma)` for
-matching a colour from a screenshot and `freeColour(used)` for a new subject, is `src/lib/client/palette.ts`.
+palette selection and `freeColour(used)` for a new subject, is `src/lib/client/palette.ts`.
 
 ## Type
 
@@ -171,7 +171,6 @@ Things move because something happened, and get out of the way quickly.
 | Changing page or day | New content fades in over 160ms. It doesn't slide and nothing waits for it |
 | A task done | Tick draws 160ms, line strikes 220ms, then the row folds away. Undo for six seconds |
 | The bell | The ring ripples once and the filled row springs down to the next class |
-| A screenshot being read | It comes apart into dots, a lens passes over them while it waits, and then each class's dots become its block in the week, in under a second. Any press skips it |
 
 Only `transform` and `opacity`, apart from folding a row. Interruptible everywhere: a dialog that's leaving doesn't block what's behind it.
 Nearly all of it is CSS. The `motion` library is only for lists whose rows come and go, and only the pages that need it load it

@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: { default: "Synchron", template: "%s · Synchron" },
-  description: "Your school timetable, live. Made from one screenshot.",
+  description: "Your school timetable, live.",
   applicationName: "Synchron",
   appleWebApp: { capable: true, title: "Synchron", statusBarStyle: "default" },
   formatDetection: { telephone: false, date: false, address: false, email: false },

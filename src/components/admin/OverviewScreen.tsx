@@ -3,11 +3,10 @@
 import { Check, Copy } from "lucide-react";
 import type { ReactNode } from "react";
 import { useClock24 } from "@/lib/client/app";
-import { imports, overview, useResource } from "@/lib/client/admin/data";
+import { overview, useResource } from "@/lib/client/admin/data";
 import { school, useSchoolDraft, useUnsaved } from "@/lib/client/admin/draft";
 import { mattersFor, verdict, type Matter } from "@/lib/client/admin/health";
 import { weekNow } from "@/lib/client/admin/school";
-import { dollars } from "@/lib/client/admin/words";
 import { nowMs, useMinute, useToday } from "@/lib/client/clock";
 import { longDate, sayTime } from "@/lib/client/format";
 import { sayYears, termName } from "@/lib/timetable/changes";
@@ -35,16 +34,6 @@ const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
     <dd className="text-right font-medium tabular-nums">{children}</dd>
   </div>
 );
-
-/** The same amount as a line, for the row above it. */
-const Meter = ({ spend, cap }: { spend: number; cap: number }) => {
-  const part = cap ? Math.min(1, spend / cap) : 1;
-  return (
-    <div aria-hidden className="h-1 overflow-hidden rounded-full bg-wash-2">
-      <div className={cx("h-full rounded-full", part >= 1 ? "bg-danger" : part >= 0.75 ? "bg-warn" : "bg-fg-2")} style={{ width: `${part * 100}%` }} />
-    </div>
-  );
-};
 
 type Step = { done: boolean; text: string; href?: string; action?: string };
 
@@ -85,23 +74,22 @@ const GettingReady = ({ steps }: { steps: Step[] }) => {
 
 const useOverview = () => {
   const numbers = useResource(overview);
-  const runs = useResource(imports);
   const bells = useSchoolDraft();
-  const retry = () => void Promise.all([overview.refresh(), imports.refresh(), school.refresh()]);
-  return { numbers, runs, bells, retry };
+  const retry = () => void Promise.all([overview.refresh(), school.refresh()]);
+  return { numbers, bells, retry };
 };
 
 const Contents = () => {
-  const { numbers: { data }, runs: { data: list }, bells: { value } } = useOverview();
+  const { numbers: { data }, bells: { value } } = useOverview();
   const today = useToday();
   const unsaved = useUnsaved();
   const clock24 = useClock24();
   const minute = useMinute();
-  if (!data || !list || !value) return null;
+  if (!data || !value) return null;
   const { saved, usage } = value;
-  const matters = mattersFor({ overview: data, school: saved, usage, imports: list, now: nowMs(), today });
+  const matters = mattersFor({ overview: data, school: saved, usage, imports: [], now: nowMs(), today });
   if (unsaved) matters.push({ id: "unsaved", tone: "info", text: "You’ve changed the bells and dates but haven’t saved them, so students don’t have them yet.", action: { label: "Go to them", href: "/admin/bells" } });
-  const { users, imports: spending } = data;
+  const { users } = data;
   const open = supportedYears(saved);
   const week = weekNow(saved, today);
   const quiet = users.total <= 1;
@@ -112,7 +100,7 @@ const Contents = () => {
       { done: open.length > 0, text: open.length ? `${sayYears(open)} ${open.length === 1 ? "has its" : "have their"} bells, so ${open.length === 1 ? "that year" : "those years"} can sign up.` : "Add bells for a year group, so it can sign up.", href: "/admin/bells", action: open.length ? "Check them" : "Add bells" },
       { done: week?.checked ?? false, text: week ? (week.checked ? `The A and B weeks are checked for ${termName(week.term)}.` : `${week.current ? "This week is" : `${termName(week.term)} starts on`} week ${week.letter}. That’s a guess, so check it with school.`) : "Add the next term’s dates.", href: "/admin/bells", action: "Check it" },
       { done: data.working.email, text: data.working.email ? "Emails are going out, so people can confirm their address." : "Emails aren’t going out, and nobody can sign up without one. Check Resend." },
-      { done: data.working.importing && spending.enabled, text: !data.working.importing ? "Importing isn’t set up. It needs an OpenAI key in Vercel. Until then, classes go in by hand." : spending.enabled ? `Importing is on, up to ${dollars(spending.capCents)} a month.` : "Importing is switched off, so classes go in by hand.", href: "/admin/settings", action: "Settings" },
+      { done: data.working.importing, text: data.working.importing ? "School timetable sync is available." : "School timetable sync is not configured. Students can still add classes by hand.", href: "/admin/settings", action: "Settings" },
     ];
     return (
       <>
@@ -134,10 +122,7 @@ const Contents = () => {
             <Fact label="People">{users.total}</Fact>
             <Fact label="With a timetable">{users.withTimetable}</Fact>
             <Fact label="Joined this week">{users.newThisWeek}</Fact>
-            <Fact label="Imports this month">{spending.thisMonth}{spending.failedThisMonth > 0 && <span className="font-normal text-fg-3">, {spending.failedThisMonth} failed</span>}</Fact>
-            <Fact label="Spent this month">{dollars(spending.spendCents)} <span className="font-normal text-fg-3">of {dollars(spending.capCents)}</span></Fact>
           </dl>
-          <Meter spend={spending.spendCents} cap={spending.capCents} />
         </section>
       </div>
     </>

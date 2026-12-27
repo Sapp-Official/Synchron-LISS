@@ -1,19 +1,17 @@
 "use client";
 
-import { Check, ChevronDown, Maximize2, Move, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Move, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { curly, listTime, WEEKDAYS } from "@/lib/client/format";
 import {
   addSubject, classesOf, clear, edit, editMany, flagsAt, MAX, placeOf, put, sameAs, settle, subjectOf, type Details, type Flag, type Key, type WeekDraft,
 } from "@/lib/client/import/editor";
 import { choicesIn, isChosen, type Choice } from "@/lib/client/import/issues";
-import type { Box } from "@/lib/client/import/locate";
 import { toMinutes } from "@/lib/timetable/time";
 import type { BellSchedule, Subject } from "@/lib/timetable/types";
 import { Button } from "../ui/Button";
 import { cx } from "../ui/cx";
 import { Field, Input } from "../ui/Field";
-import { Crop, Whole, type Shown } from "./PictureView";
 import { SubjectDot } from "../app/SubjectTile";
 import { SubjectChips } from "./SubjectChips";
 import { useYear } from "./use-year";
@@ -63,14 +61,11 @@ type Props = {
   change: Change;
   /** Subjects they already have, so a new one keeps its colour. */
   known: Subject[];
-  picture: Shown | null;
-  box: Box | null;
   /** How many slots are still to check, this one included. */
   left: number;
   typed: string;
   /** Came here from the last doubt, so the keyboard should be ready to answer this one. */
   stepping: boolean;
-  onOpenPicture: () => void;
   onNext: () => void;
   onDone: () => void;
   /** An empty slot has just been filled. */
@@ -79,7 +74,7 @@ type Props = {
 };
 
 /** Everything about one slot: what it looked like, what's in doubt, and what it says. Give it a `key` for each slot. */
-export const ClassPanel = ({ week, slotKey, change, known, picture, box, left, typed, stepping, onOpenPicture, onNext, onDone, onFilled, onMove }: Props) => {
+export const ClassPanel = ({ week, slotKey, change, known, left, typed, stepping, onNext, onDone, onFilled, onMove }: Props) => {
   const id = useId();
   const year = useYear();
   const answer = useRef<HTMLButtonElement>(null);
@@ -135,12 +130,6 @@ export const ClassPanel = ({ week, slotKey, change, known, picture, box, left, t
 
   return (
     <div className="grid grid-cols-1 gap-5">
-      {picture && (box || doubts.length > 0) && (
-        <button type="button" onClick={onOpenPicture} aria-label={box ? "See it in your picture" : "Open your picture"} className="crop-button">
-          {box ? <Crop picture={picture} box={box} shape={2.5} /> : <Whole picture={picture} />}
-          <span aria-hidden className="crop-button__hint"><Maximize2 size={14} /></span>
-        </button>
-      )}
       {doubts.length > 0 && (
         <>
           <ul className="grid grid-cols-1 gap-4" aria-label="To check">

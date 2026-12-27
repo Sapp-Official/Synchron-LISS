@@ -7,8 +7,8 @@ import type { Db } from "../db";
 import { dailyActive, feedback, importLog, importMonth, schoolConfig, timetable, user } from "../db/schema";
 import { emailWorks } from "../email";
 import { ApiError } from "../http/errors";
-import { importingWorks } from "../import/client";
-import { MICROS_PER_CENT } from "../import/models";
+import { MICROS_PER_CENT } from "../import/currency";
+import { lissIsConfigured } from "../env";
 import { settingsFrom } from "../school";
 import { midnight, monthOf, startOfDay, startOfMonth } from "../time";
 import { record } from "./audit";
@@ -65,11 +65,11 @@ export const getOverview = async (db: Db, schoolId: string, now = new Date()): P
       failedThisMonth: n.imports_failed,
       spendCents: n.spent / MICROS_PER_CENT,
       capCents: settings.monthlyCapCents,
-      enabled: settings.importsEnabled,
+      enabled: false,
     },
     daily: daily.rows.map(({ date, signups, active, imports }) => ({ date, signups, active, imports })),
     openFeedback: n.open_feedback,
-    working: { email: emailWorks(), importing: importingWorks() },
+    working: { email: emailWorks(), importing: lissIsConfigured() },
   };
 };
 

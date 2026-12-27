@@ -4,8 +4,6 @@ import type { Announcement, Bundle, Task } from "@/lib/api/contract";
 import type { CurrentUser } from "./auth/session";
 import type { Db } from "./db";
 import { announcement, announcementDismissal, importLog, importMonth, schoolConfig, task, timetable } from "./db/schema";
-import { importingWorks } from "./import/client";
-import { MICROS_PER_CENT } from "./import/models";
 import { schoolDataFrom, settingsFrom } from "./school";
 import { iso, monthOf, startOfDay } from "./time";
 import { tidySaved, timetableFrom } from "./timetables";
@@ -46,7 +44,7 @@ export const getBundle = async (db: Db, person: CurrentUser, now = new Date()): 
   `);
   const row = rows[0];
   const settings = settingsFrom(row.settings);
-  const enabled = settings.importsEnabled && importingWorks() && row.spent < settings.monthlyCapCents * MICROS_PER_CENT;
+  const enabled = false;
   const saved = timetableFrom(row.timetable);
   const { timetable: mine, tasks } = saved ? await tidySaved(db, person.id, person.schoolId, saved, row.tasks) : { timetable: null, tasks: row.tasks };
   return {

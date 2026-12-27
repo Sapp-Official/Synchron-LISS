@@ -221,7 +221,7 @@ export const LandingPage = ({ year }: { year: number }) => {
         <div className="lp-copy">
           <h1 data-words className="lp-type lp-h1">Synchron.</h1>
           <p className="lp-in lp-lead" style={vars({ "--at": 0.4 })}>
-            Your timetable, live. Add it with one screenshot, for Sydney Girls High School.
+            Your timetable, live. Add it by hand or through school sync, for Sydney Girls High School.
           </p>
           <div className="lp-in lp-action" style={vars({ "--at": 0.46 })}>
             <span>

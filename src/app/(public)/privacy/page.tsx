@@ -38,16 +38,14 @@ export default function PrivacyPage() {
         <ul>
           <li>When you last used the app.</li>
           <li>Which browser you used, each time you sign in.</li>
-          <li>Each screenshot you add: when it was, whether it worked and what it cost us. Never the picture, or what was in it.</li>
+          <li>School timetable data received through LISS. Student identifiers are stored as keyed hashes.</li>
         </ul>
         <p>We don’t keep your IP address.</p>
       </Part>
 
-      <Part title="Screenshots">
-        <p>If you add your timetable with a screenshot, the picture is sent to OpenAI to be read. Synchron doesn’t store it.</p>
-        <p>OpenAI may keep it for up to 30 days to check for misuse, or longer if the law requires it or to prevent harm.</p>
-        <p>Only the timetable you check and save goes in your account.</p>
-        <p>Crop out anything you don’t want to send, or type your timetable in and there’s no picture to send.</p>
+      <Part title="School timetable sync">
+        <p>Schools can send timetable data through LISS. Synchron stores student identifiers as keyed hashes and discards names and email addresses from student publish records.</p>
+        <p>Students can also enter or edit their own timetable by hand.</p>
       </Part>
 
       <Part title="Who handles it">
@@ -55,7 +53,6 @@ export default function PrivacyPage() {
           <div><dt>Vercel</dt><dd>runs the website.</dd></div>
           <div><dt>Neon</dt><dd>stores your account.</dd></div>
           <div><dt>Resend</dt><dd>sends our emails.</dd></div>
-          <div><dt>OpenAI</dt><dd>reads the screenshots.</dd></div>
           {googleIsSetUp() && <div><dt>Google</dt><dd>signs you in, if you choose to use it.</dd></div>}
         </dl>
       </Part>
@@ -66,7 +63,7 @@ export default function PrivacyPage() {
 
       <Part title="Download or delete it">
         <p>In Settings you can download everything in your account, or delete it all.</p>
-        <p>The one thing left after that is what your screenshots cost us, with nothing to say they were yours.</p>
+        <p>School timetable records are retained for timetable service operation.</p>
       </Part>
 
       <Part title="Who we are">

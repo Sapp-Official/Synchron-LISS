@@ -56,7 +56,7 @@ const Box = ({ start, close }: { start: string; close: () => void }) => {
 
   const groups = useMemo(() => search(typed, {
     context, tasks, clock24, now: { date, minutes },
-    places: [...PLACES.map((p) => ({ href: p.href, label: p.label })), { href: "/import", label: "Add a timetable", words: "import screenshot upload week replace edit" }, ...(user.role === "admin" ? [{ href: "/admin", label: "Admin" }] : [])],
+    places: [...PLACES.map((p) => ({ href: p.href, label: p.label })), { href: "/import", label: "Add a timetable", words: "timetable week enter edit" }, ...(user.role === "admin" ? [{ href: "/admin", label: "Admin" }] : [])],
     actions: [
       { id: "add", label: "Add a task", words: "new homework todo" },
       { id: "theme", label: dark ? "Use the light theme" : "Use the dark theme", words: "dark light theme mode appearance" },

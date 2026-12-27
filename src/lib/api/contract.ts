@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   dateKeySchema,
-  importDraftSchema,
   schoolDataSchema,
   timetableSchema,
   weekSchema,
@@ -134,14 +133,6 @@ export const bundleSchema = z.object({
 export type Bundle = z.infer<typeof bundleSchema>;
 
 export const timetablePutSchema = z.object({ timetable: timetableSchema });
-
-// ---- Importing ------------------------------------------------------------------------------------------------------------------------
-
-/** The browser shrinks the picture to fit before sending it. Vercel turns away anything over 4.5 MB. */
-export const IMPORT_MAX_BYTES = 3_500_000;
-export const IMPORT_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
-export const importResponseSchema = z.object({ draft: importDraftSchema, remainingToday: z.number().int() });
-export type ImportResponse = z.infer<typeof importResponseSchema>;
 
 // ---- Feedback --------------------------------------------------------------------------------------------------------------------------
 

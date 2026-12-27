@@ -3,13 +3,13 @@ import { eq } from "drizzle-orm";
 import { siteFor } from "./auth/origins";
 import type { CurrentUser } from "./auth/session";
 import type { Db } from "./db";
-import { account, announcement, announcementDismissal, feedback, importLog, session, task, timetable, user, verification } from "./db/schema";
+import { account, announcement, announcementDismissal, feedback, session, task, timetable, user, verification } from "./db/schema";
 import { toUser } from "./users";
 
 /** Everything we hold about someone, as they'd want to read it. Passwords and session tokens stay out: a copy of those is only a risk. */
 export const exportAccount = async (db: Db, person: CurrentUser, request: Request) => {
   const mine = person.id;
-  const [timetables, tasks, messages, dismissed, imports, sessions, signIns] = await Promise.all([
+  const [timetables, tasks, messages, dismissed, sessions, signIns] = await Promise.all([
     db.select({ timetable: timetable.data, updatedAt: timetable.updatedAt }).from(timetable).where(eq(timetable.userId, mine)),
     db
       .select({
@@ -37,11 +37,6 @@ export const exportAccount = async (db: Db, person: CurrentUser, request: Reques
       .innerJoin(announcement, eq(announcement.id, announcementDismissal.announcementId))
       .where(eq(announcementDismissal.userId, mine)),
     db
-      .select({ status: importLog.status, errorCode: importLog.errorCode, model: importLog.model, durationMs: importLog.durationMs, createdAt: importLog.createdAt })
-      .from(importLog)
-      .where(eq(importLog.userId, mine))
-      .orderBy(importLog.createdAt),
-    db
       .select({ signedInAt: session.createdAt, lastUsedAt: session.updatedAt, expiresAt: session.expiresAt, browser: session.userAgent })
       .from(session)
       .where(eq(session.userId, mine))
@@ -58,13 +53,12 @@ export const exportAccount = async (db: Db, person: CurrentUser, request: Reques
     tasks,
     dismissedAnnouncements: dismissed.map(({ title }) => title),
     feedback: messages,
-    screenshotImports: imports,
   };
 };
 
 /**
  * Removes someone and everything with them: sessions, sign-in methods, timetable, tasks, dismissals and feedback all go
- * with the account's own row. The import log keeps its costs, no longer attached to anyone.
+ * with the account's own row. Old anonymous usage counters remain unattached to people.
  */
 export const deleteAccount = (db: Db, userId: string) =>
   db.transaction(async (tx) => {

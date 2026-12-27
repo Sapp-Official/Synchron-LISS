@@ -30,13 +30,9 @@ describe("what needs someone", () => {
     expect(verdict([])).toBe("All’s well");
   });
 
-  it("covers importing being off, used up, or nearly", () => {
-    const imports = (patch: Partial<AdminOverview["imports"]>) => matters({ overview: { imports: { ...overview.imports, ...patch } } });
-    expect(imports({ enabled: false })[0]).toMatchObject({ id: "paused", tone: "warn" });
-    expect(imports({ spendCents: 500 })[0]).toMatchObject({ id: "cap", tone: "danger", text: "Importing has stopped, because this month’s US$5.00 is spent. It starts again on 1 June." });
-    expect(imports({ spendCents: 380 })[0].text).toBe("US$3.80 of this month’s US$5.00 for importing is spent, with 21 days to go.");
-    expect(imports({ spendCents: 370 })).toEqual([]);
-    expect(ids({ overview: { working: { email: true, importing: false }, imports: { ...overview.imports, enabled: false } } })).toEqual(["import-key"]);
+  it("reports whether school timetable sync is configured", () => {
+    expect(ids({ overview: { working: { email: true, importing: false } } })).toEqual(["liss-config"]);
+    expect(ids({ overview: { working: { email: true, importing: true } } })).toEqual([]);
   });
 
   it("covers emails not getting through", () => {
@@ -82,9 +78,9 @@ describe("a jump in failures", () => {
     const fine = Array.from({ length: 30 }, (_, i) => run(i));
     expect(failureJump(fine, NOW)).toBeNull();
     expect(failureJump(fine.map((r, i) => (i < 2 ? run(i, bad) : r)), NOW)).toBeNull();
-    expect(failureJump(fine.map((r, i) => (i < 5 ? run(i, bad) : r)), NOW)).toEqual({ failed: 5, of: 10, reason: "OpenAI took too long", yours: false });
+    expect(failureJump(fine.map((r, i) => (i < 5 ? run(i, bad) : r)), NOW)).toEqual({ failed: 5, of: 10, reason: "the timetable service had a problem", yours: false });
     const broke = { status: "failed" as const, errorCode: "no_credit" };
-    expect(matters({ imports: fine.map((r, i) => (i < 5 ? run(i, broke) : r)) })).toMatchObject([{ id: "failing", tone: "danger", text: "5 of the last 10 imports failed, mostly because the OpenAI account is out of credit." }]);
+    expect(matters({ imports: fine.map((r, i) => (i < 5 ? run(i, broke) : r)) })).toMatchObject([{ id: "failing", tone: "warn", text: "5 of the last 10 imports failed, mostly because the timetable service had a problem." }]);
     // It's always like this, so it isn't news.
     expect(failureJump(fine.map((r, i) => (i % 2 ? run(i, bad) : r)), NOW)).toBeNull();
     expect(failureJump(fine.map((_, i) => run(i + 200, bad)), NOW)).toBeNull();

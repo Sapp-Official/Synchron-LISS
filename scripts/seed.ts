@@ -18,7 +18,7 @@ import { addDays, sydneyTime } from "@/lib/timetable/time";
 import { getDb } from "@/server/db";
 import { account, announcement, audit, dailyActive, feedback, importLog, importMonth, timetable, user } from "@/server/db/schema";
 import { databaseUrl, isProduction, localDataDir } from "@/server/env";
-import { MICROS_PER_CENT } from "@/server/import/models";
+import { MICROS_PER_CENT } from "@/server/import/currency";
 import { monthOf } from "@/server/time";
 
 const main = async () => {

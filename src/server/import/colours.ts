@@ -1,7 +1,7 @@
 import type { CellColour } from "./reading";
 
 /**
- * Gives each subject a colour from the app's palette that feels like the one it had in the screenshot. The list matches
+ * Gives each subject a colour from the app's palette. The list matches
  * SUBJECT_PALETTE in src/lib/client/palette.ts: red, yellow, amber, olive, green, teal, cyan, stone, periwinkle, violet,
  * plum, pink.
  */

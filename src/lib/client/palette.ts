@@ -1,6 +1,6 @@
 /**
  * The twelve subject colours. `Subject.colour` is an index into this list, so a theme can redraw them and a colour read
- * off a screenshot can be matched by hue (`nearestColour`). They're drawn in CSS from src/app/subjects.css; the test next
+ * from a source colour can be matched by hue (`nearestColour`). They're drawn in CSS from src/app/subjects.css; the test next
  * door checks that the two agree and that every pairing is readable.
  *
  * `fill` is a block's background, `ink` is the text on it (and fine on the page too), `solid` is for dots and small marks.

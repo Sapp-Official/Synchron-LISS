@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * The shared shape of everything the app shows. The server validates with these schemas, the browser reads the types,
- * and the screenshot parser has to produce them. Change them here and nowhere else.
+ * and the timetable editor has to produce them. Change them here and nowhere else.
  */
 
 export const WEEKS = ["A", "B"] as const;
@@ -126,24 +126,3 @@ export const timetableSchema = z
     message: "Two lessons share a slot",
   });
 export type Timetable = z.infer<typeof timetableSchema>;
-
-// ---- What the parser returns -------------------------------------------------------------------------------------------
-
-/** Why the student should look at something before saving. */
-export const importIssueSchema = z.object({
-  weekday: weekdaySchema.nullable(),
-  slotId: z.string().nullable(),
-  field: z.enum(["subject", "teacher", "room", "slot", "week", "general"]),
-  message: z.string().max(200),
-});
-export type ImportIssue = z.infer<typeof importIssueSchema>;
-
-/** One screenshot is one week. It's a draft: nothing is saved until the student has checked it. */
-export const importDraftSchema = z.object({
-  /** Null when the screenshot doesn't say, so the student is asked. */
-  week: weekSchema.nullable(),
-  subjects: z.array(subjectSchema),
-  lessons: z.array(lessonSchema.omit({ week: true })),
-  issues: z.array(importIssueSchema),
-});
-export type ImportDraft = z.infer<typeof importDraftSchema>;

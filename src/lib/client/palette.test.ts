@@ -58,7 +58,7 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
   });
 });
 
-it("has the same hues as the screenshot reader", () => {
+it("has the same hues as the school subject palette", () => {
   expect(HUES).toEqual(SUBJECT_PALETTE.map((c) => (c.name === "Stone" ? null : c.hue)));
 });
 

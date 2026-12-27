@@ -61,7 +61,7 @@ describe("the bundle", () => {
     expect(parsed.announcements).toHaveLength(1);
     expect(parsed.announcements[0].startsAt).toMatch(/Z$/);
     expect(parsed.school).toEqual(sghs.defaults);
-    expect(parsed.imports).toEqual({ enabled: true, remainingToday: 6 });
+    expect(parsed.imports).toEqual({ enabled: false, remainingToday: 6 });
   });
 
   it("works for someone with nothing yet", async () => {
@@ -379,7 +379,6 @@ describe("leaving", () => {
       tasks: [newTask()],
       feedback: [{ message: "It broke" }],
       dismissedAnnouncements: ["Assembly moved"],
-      screenshotImports: [{ status: "ok" }],
     });
     expect(reply.json.signedInOn).toHaveLength(1);
     expect(reply.text).not.toMatch(/token|password"?:/i);

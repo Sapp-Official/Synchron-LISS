@@ -11,7 +11,7 @@ const LAST = "Vale Raman Holloway Tanaka Lindqvist Aziz Whitlock Bose Moss Caste
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 
-/** Repeatable, so a screenshot today matches one from yesterday. */
+/** Repeatable, so fixture data stays stable between runs. */
 export const dice = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);

@@ -320,7 +320,7 @@ it("adds up the numbers", async () => {
   await person({ emailVerified: false });
   expect((await call(overview, { cookie })).json.users).toMatchObject({ total: 3, newThisWeek: 2, unconfirmedThisWeek: 1 });
   expect(numbers.users.activeToday).toBeGreaterThanOrEqual(1);
-  expect(numbers.imports).toEqual({ today: 3, thisMonth: 3, failedThisMonth: 1, spendCents: 0.37, capCents: DEFAULT_SETTINGS.monthlyCapCents, enabled: true });
+  expect(numbers.imports).toEqual({ today: 3, thisMonth: 3, failedThisMonth: 1, spendCents: 0.37, capCents: DEFAULT_SETTINGS.monthlyCapCents, enabled: false });
   expect(numbers.daily).toHaveLength(14);
   expect(numbers.daily[0]).toEqual({ date: addDays(today, -13), signups: 0, active: 4, imports: 0 });
   expect(numbers.daily[13]).toMatchObject({ date: today, signups: 1, imports: 3 });

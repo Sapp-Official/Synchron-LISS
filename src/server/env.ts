@@ -54,5 +54,4 @@ export const googleCredentials = () => {
 export const resendKey = () => read("RESEND_API_KEY");
 export const emailFrom = () => read("EMAIL_FROM") ?? "Synchron <hello@synchron.work>";
 
-export const openaiKey = () => read("OPENAI_API_KEY");
-export const openaiModel = () => read("OPENAI_MODEL");
+export const lissIsConfigured = () => Boolean(read("LISS_SCHOOL") && read("LISS_USERNAME") && read("LISS_PASSWORD") && read("LISS_HASH_SALT"));

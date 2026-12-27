@@ -170,7 +170,7 @@ export const mergeWeek = (
 ): Timetable => {
   const keep = existing && existing.schoolYear === schoolYear && existing.yearGroup === yearGroup ? existing : null;
   const lessons = [...(keep?.lessons.filter((l) => l.week !== week) ?? []), ...draft.lessons.map((l) => ({ ...l, week }))];
-  // What a student has already named and coloured wins over what the screenshot said.
+  // What a student has already named and coloured wins over the school catalogue.
   const subjects = new Map([...draft.subjects, ...(keep?.subjects ?? [])].map((s) => [s.id, s]));
   return { yearGroup, schoolYear, lessons, subjects: [...subjects.values()].filter((s) => lessons.some((l) => l.subjectId === s.id)) };
 };

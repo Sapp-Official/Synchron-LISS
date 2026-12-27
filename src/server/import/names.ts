@@ -58,7 +58,7 @@ export const subjectName = (printed: string): string => {
 /** The year groups a class name mentions: [9] for "English Yr9". */
 export const yearsIn = (printed: string): number[] => [...plain(printed).matchAll(YEAR)].map((match) => Number(match[1]));
 
-/** The same subject gets the same id from every screenshot, which is how weeks A and B find each other. */
+/** The same subject gets the same id in both weeks. */
 export const subjectId = (name: string): string => {
   const slug = name
     .normalize("NFKD")

@@ -1,11 +1,11 @@
 import { subjectId as slugOf, shortCode, editDistance } from "@/server/import/names"; // pure, and has to agree with the server about which subjects are the same
 import { mergeWeek } from "@/lib/timetable/engine";
-import type { BellSchedule, ImportDraft, ImportIssue, Lesson, Subject, Timetable, Week } from "@/lib/timetable/types";
+import type { BellSchedule, Lesson, Subject, Timetable, Week } from "@/lib/timetable/types";
 import { SUBJECT_PALETTE } from "../palette";
 import { keptColours, schoolName } from "./subjects";
 
 /**
- * One week being put together, from a screenshot, by hand, or to change one that's saved. Everything here takes a week and gives
+ * One week being put together by hand, or to change one that's saved. Everything here takes a week and gives
  * back a new one, so undo is only a list of the ones before.
  */
 
@@ -16,8 +16,8 @@ export const placeOf = (key: Key) => ({ weekday: Number(key[0]), slotId: key.sli
 
 export type Details = { teacher: string | null; room: string | null };
 export type Cell = Details & { subjectId: string };
-/** Something the reader wasn't sure of. It goes once the student has looked at it. */
-export type Flag = { key: Key; field: ImportIssue["field"]; message: string };
+/** A manual check attached to one class slot. */
+export type Flag = { key: Key; field: "subject" | "teacher" | "room" | "slot" | "week" | "general"; message: string };
 
 export type WeekDraft = {
   subjects: Subject[];
@@ -42,28 +42,6 @@ const without = <T>(record: Record<string, T>, key: string): Record<string, T> =
 };
 
 // ---- Starting points ------------------------------------------------------------------------------------------------------
-
-/** What the reader found. Issues about one slot become flags, and the rest are about the picture as a whole. */
-export const fromImport = (draft: ImportDraft, schedule: BellSchedule): { week: WeekDraft; notices: string[]; weekNote: string | null } => {
-  const cells: Record<Key, Cell> = Object.fromEntries(
-    draft.lessons.map((l): [Key, Cell] => [keyOf(l.weekday, l.slotId), { subjectId: l.subjectId, teacher: l.teacher ?? null, room: l.room ?? null }]),
-  );
-  // Sport that starts in roll call is one class with the period after it, but a portal only prints who and where on the bigger half.
-  schedule.slots.forEach((slot, i) => {
-    const after = schedule.slots[i + 1];
-    if (slot.kind !== "home" || !after) return;
-    for (const weekday of [1, 2, 3, 4, 5]) {
-      const [cell, next] = [cells[keyOf(weekday, slot.id)], cells[keyOf(weekday, after.id)]];
-      if (cell && !cell.teacher && !cell.room && next?.subjectId === cell.subjectId) cells[keyOf(weekday, slot.id)] = { ...next };
-    }
-  });
-  const flags = draft.issues.flatMap((i): Flag[] => (i.weekday !== null && i.slotId !== null ? [{ key: keyOf(i.weekday, i.slotId), field: i.field, message: i.message }] : []));
-  return {
-    week: { ...EMPTY, subjects: draft.subjects, cells, flags },
-    notices: [...new Set(draft.issues.filter((i) => i.field !== "week" && (i.weekday === null || i.slotId === null)).map((i) => i.message))],
-    weekNote: draft.issues.find((i) => i.field === "week")?.message ?? null,
-  };
-};
 
 const inBells = (schedule: BellSchedule) => {
   const ids = new Set(schedule.slots.map((s) => s.id));
@@ -213,7 +191,7 @@ export const isBlank = (name: string) => !tidy(name);
 
 /**
  * Finds a subject by name, or makes it. `known` are the ones they already have, whose colours and short names carry over. With a year
- * group, one the school teaches gets the id and colour a screenshot would give it, even if they'd rather call it something else.
+ * group, one the school teaches gets the id and colour from the school catalogue, even if they'd rather call it something else.
  */
 export const addSubject = (week: WeekDraft, name: string, known: Subject[] = [], yearGroup?: number): { week: WeekDraft; id: string } | null => {
   const clean = tidy(name)?.slice(0, MAX.name).trim();
@@ -234,7 +212,7 @@ const swapId = <T>(record: Record<string, T>, from: string, to: string): Record<
 
 /**
  * Renames a subject everywhere it's used. Taking another subject's name joins the two. The id stays the same, because it's how the
- * other week's screenshot finds this subject, unless this only puts a misread letter right.
+ * other week keeps this subject, unless this only fixes a spelling mistake.
  */
 export const rename = (week: WeekDraft, id: string, name: string, saved: Subject[] = []): { week: WeekDraft; id: string } => {
   const subject = subjectOf(week, id);
@@ -306,10 +284,10 @@ export const toLessons = (week: WeekDraft, schedule: BellSchedule): Omit<Lesson,
 
 /**
  * The timetable with this week in it, and the other week as it was. `mergeWeek` keeps the names and colours already saved, which is
- * right for a screenshot, so what was changed here goes on top. Null when that leaves nothing at all.
+ * right for the timetable, so what was changed here goes on top. Null when that leaves nothing at all.
  *
  * Classes this week has in periods the school has taken away can't be seen here, so they aren't this student's to lose: they're kept,
- * and they're back if the period is. Unless `replacing`, when a new picture is the whole of the week, or there's nothing left in it.
+ * and they're back if the period is. Unless `replacing`, when a new week is the whole of the week, or there's nothing left in it.
  */
 export const applyWeek = (
   existing: Timetable | null,

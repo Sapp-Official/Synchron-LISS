@@ -1,7 +1,7 @@
 import type {
-  AdminFeedback, AdminImport, AdminOverview, AdminSchool, AdminSettings, AdminUser, AdminUserFilter, Announcement, ApiErrorBody, AuditEntry, Bundle, ErrorCode, ImportResponse, ProfilePatch, Task, User,
+  AdminFeedback, AdminImport, AdminOverview, AdminSchool, AdminSettings, AdminUser, AdminUserFilter, Announcement, ApiErrorBody, AuditEntry, Bundle, ErrorCode, ProfilePatch, Task, User,
 } from "@/lib/api/contract";
-import type { SchoolData, Timetable, Week } from "@/lib/timetable/types";
+import type { SchoolData, Timetable } from "@/lib/timetable/types";
 import { leaveFor } from "./navigate";
 
 /** Talks to the routes in docs/CONTRACT.md. Types only: the schemas stay on the server, so zod isn't sent to phones. */
@@ -80,12 +80,6 @@ export const api = {
   patchProfile: (patch: ProfilePatch) => request<{ user: User }>("PATCH", "/api/profile", { body: patch }),
   putTimetable: (timetable: Timetable) => request<{ timetable: Timetable }>("PUT", "/api/timetable", { body: { timetable } }),
   deleteTimetable: () => request<void>("DELETE", "/api/timetable"),
-  importImage: (image: Blob, week?: Week, signal?: AbortSignal) => {
-    const form = new FormData();
-    form.set("image", image);
-    if (week) form.set("week", week);
-    return request<ImportResponse>("POST", "/api/import", { form, timeout: 90_000, signal });
-  },
   putTask: (task: Task) => request<{ task: Task }>("PUT", `/api/tasks/${task.id}`, { body: task }),
   deleteTask: (id: string) => request<void>("DELETE", `/api/tasks/${id}`),
   dismissAnnouncement: (id: string) => request<void>("POST", `/api/announcements/${encodeURIComponent(id)}/dismiss`),
@@ -94,6 +88,7 @@ export const api = {
   deleteAccount: () => request<void>("DELETE", "/api/account", { body: { confirm: "DELETE" } }),
   admin: {
     overview: () => request<AdminOverview>("GET", "/api/admin/overview"),
+    imports: () => request<{ imports: AdminImport[] }>("GET", "/api/admin/imports"),
     users: ({ q, show, cursor }: { q?: string; show?: AdminUserFilter; cursor?: string }) => request<{ users: AdminUser[]; nextCursor: string | null; total: number }>("GET", `/api/admin/users${query({ q, show, cursor })}`),
     patchUser: (id: string, patch: { role?: "student" | "admin"; disabled?: boolean }) => request<{ user: AdminUser }>("PATCH", `/api/admin/users/${id}`, { body: patch }),
     deleteUser: (id: string) => request<void>("DELETE", `/api/admin/users/${id}`),
@@ -101,7 +96,6 @@ export const api = {
     putSchool: (school: SchoolData, version: string) => request<Pick<AdminSchool, "school" | "version">>("PUT", "/api/admin/school", { body: { school, version } }),
     settings: () => request<{ settings: AdminSettings }>("GET", "/api/admin/settings"),
     putSettings: (settings: AdminSettings) => request<{ settings: AdminSettings }>("PUT", "/api/admin/settings", { body: { settings } }),
-    imports: () => request<{ imports: AdminImport[] }>("GET", "/api/admin/imports"),
     announcements: () => request<{ announcements: Announcement[] }>("GET", "/api/admin/announcements"),
     addAnnouncement: (input: Omit<Announcement, "id" | "createdAt">) => request<{ announcement: Announcement }>("POST", "/api/admin/announcements", { body: input }),
     patchAnnouncement: (id: string, input: Partial<Omit<Announcement, "id" | "createdAt">>) =>

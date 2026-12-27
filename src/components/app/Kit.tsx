@@ -52,7 +52,7 @@ const Everything = () => {
         <Segmented label="Week" value={week} onChange={setWeek} options={[{ value: "a", label: "A" }, { value: "b", label: "B" }]} className="w-28" />
       </Part>
       <Part name="Choice">
-        <Choice className="w-full max-w-md" label="Pick" value={choice} onChange={setChoice} options={[{ value: "one", label: "From a screenshot", hint: "Quickest. You check it before it’s saved." }, { value: "two", label: "By hand", hint: "About five minutes." }, { value: "three", label: "Not yet", disabled: true }]} />
+        <Choice className="w-full max-w-md" label="Pick" value={choice} onChange={setChoice} options={[{ value: "one", label: "By hand", hint: "Add classes to each week." }, { value: "two", label: "School sync", hint: "Receive timetable data through LISS." }, { value: "three", label: "Not yet", disabled: true }]} />
       </Part>
       <Part name="ColourPicker"><ColourPicker value={colour} onChange={setColour} className="w-full max-w-sm" /></Part>
       <Part name="Subject colours">
@@ -82,7 +82,7 @@ const Everything = () => {
         </Table>
       </Part>
       <Section title="Section and Row" description="How Settings is laid out.">
-        <Row label="Imports" hint="Turns off reading screenshots for everyone."><Switch checked={on} onChange={setOn} label="Imports" /></Row>
+        <Row label="Timetable sync" hint="LISS provider data is received by the school connection."><Switch checked={on} onChange={setOn} label="Sync status" /></Row>
         <Row label="Limit"><Input className="w-24" inputMode="numeric" defaultValue="5" /></Row>
       </Section>
       <EmptyState title="No feedback yet" action={<Button>Do the one thing</Button>}>When someone sends some, it turns up here.</EmptyState>

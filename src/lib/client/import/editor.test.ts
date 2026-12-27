@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { sghs } from "@/lib/schools/sghs";
 import { sampleTimetable } from "@/lib/timetable/fixtures";
-import { timetableSchema, type ImportDraft, type Subject } from "@/lib/timetable/types";
+import { timetableSchema, type Subject } from "@/lib/timetable/types";
 import {
-  addSubject, applyWeek, classesOf, clear, countClasses, detailsFor, edit, editMany, editSubjectDetails, EMPTY, fitTo, flaggedKeys, flagsAt, fromImport, fromTimetable, hasClasses, move, nextFlag, put, recolour, record, redo,
+  addSubject, applyWeek, classesOf, clear, countClasses, detailsFor, edit, editMany, editSubjectDetails, EMPTY, fitTo, flaggedKeys, flagsAt, fromTimetable, hasClasses, move, nextFlag, put, recolour, record, redo,
   removeSubject, rename, sameAs, settle, startHistory, toLessons, undo, type WeekDraft,
 } from "./editor";
 
@@ -13,35 +13,12 @@ const full = sampleTimetable();
 const weekB = fromTimetable(full, "B", schedule);
 const add = (week: WeekDraft, name: string, known?: Subject[]) => addSubject(week, name, known)!;
 
-const draft: ImportDraft = {
-  week: "B",
-  subjects: full.subjects,
-  lessons: full.lessons.filter((l) => l.week === "B").map(({ weekday, slotId, subjectId, teacher, room }) => ({ weekday, slotId, subjectId, teacher, room })),
-  issues: [
-    { weekday: null, slotId: null, field: "general", message: "An edge of the picture is cut off." },
-    { weekday: 3, slotId: null, field: "general", message: "Nothing was found for Wednesday." },
-    { weekday: null, slotId: null, field: "week", message: "The picture doesn't say if this is Week A or Week B." },
-    { weekday: 4, slotId: "1", field: "room", message: "This was hard to read. Check the room." },
-    { weekday: 2, slotId: "3", field: "teacher", message: "This was hard to read. Check the teacher." },
-    { weekday: 2, slotId: "3", field: "room", message: "This was hard to read. Check the room." },
-  ],
-};
-const read = fromImport(draft, schedule).week;
+const read = { ...weekB, flags: [
+  { key: "23", field: "teacher" as const, message: "Check the teacher." },
+  { key: "41", field: "room" as const, message: "Check the room." },
+] };
 
 describe("starting", () => {
-  it("sorts what the reader said into slots, the picture, and the week", () => {
-    const { week, notices, weekNote } = fromImport(draft, schedule);
-    expect(countClasses(week)).toBe(30);
-    expect(notices).toEqual(["An edge of the picture is cut off.", "Nothing was found for Wednesday."]);
-    expect(weekNote).toMatch(/doesn't say/);
-    expect(flaggedKeys(week, schedule)).toEqual(["23", "41"]);
-  });
-  it("gives the half of Sport that's in roll call the same teacher and room as the rest of it", () => {
-    const printed = { ...draft, lessons: draft.lessons.map((l) => (l.slotId === "HR" ? { ...l, teacher: null, room: null } : l)) };
-    const { cells } = fromImport(printed, schedule).week;
-    expect(cells["4HR"]).toEqual(cells["45"]);
-    expect(cells["1HR"]).toEqual({ subjectId: "hive", teacher: null, room: null });
-  });
   it("brings every subject along to fill in the other week, with who and where", () => {
     const blank = fromTimetable(full, null, schedule);
     expect(countClasses(blank)).toBe(0);
@@ -127,7 +104,7 @@ describe("moving", () => {
 });
 
 describe("subjects", () => {
-  it("renames everywhere, and keeps the id so the other week's screenshot still finds it", () => {
+  it("renames everywhere, and keeps the id so the other week still matches", () => {
     const { week, id } = rename(read, "mathematics", "Maths", full.subjects);
     expect(id).toBe("mathematics");
     expect(week.subjects.find((s) => s.id === id)).toMatchObject({ name: "Maths", colour: 0 });
@@ -246,7 +223,7 @@ describe("subjects the school teaches", () => {
     expect(colours(["Commerce", "Latin", "Drama", "Mathematics", "PDHPE"])).toMatchObject({ Mathematics: 0, PDHPE: 4 });
     expect(new Set(Object.values(colours(["Commerce", "Latin", "Drama", "Mathematics", "PDHPE", "English", "Science", "Geography"]))).size).toBe(8);
   });
-  it("can be called something else and still be found by a screenshot", () => {
+  it("can be called something else and still be found by its subject id", () => {
     const [maths] = add(["Maths"]).subjects;
     expect(maths).toMatchObject({ id: "mathematics", name: "Maths", colour: 0 });
     expect(add(["Maths", "Mathematics"]).subjects).toHaveLength(1);

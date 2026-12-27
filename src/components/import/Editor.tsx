@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Maximize2, Redo2, Undo2, X } from "lucide-react";
+import { ArrowLeft, Redo2, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ApiError, messageFor } from "@/lib/client/api";
 import { store, useBundle, useClock24 } from "@/lib/client/app";
@@ -9,7 +9,6 @@ import { curly, plural } from "@/lib/client/format";
 import {
   addSubject, applyWeek, clear, countClasses, flaggedKeys, fromTimetable, hasClasses, move, nextFlag, placeOf, put, subjectOf, type Key,
 } from "@/lib/client/import/editor";
-import type { Slot } from "@/lib/client/import/keep";
 import { cycleAt } from "@/lib/client/week";
 import type { BellSchedule, Week } from "@/lib/timetable/types";
 import { useHotkeys } from "../app/hotkeys";
@@ -26,10 +25,9 @@ import { Bar } from "./Bar";
 import { ClassPanel, timeOf, titleOf } from "./ClassPanel";
 import { EditGrid, EditPager, focusSlot, type GridProps } from "./EditGrid";
 import { nextEmpty, slotsFor } from "./grid";
-import { PictureDialog, Whole, type Shown } from "./PictureView";
 import { SubjectPanel } from "./SubjectPanel";
 import { SubjectBench, SubjectList, SubjectTray } from "./Subjects";
-import { useWeekDraft, type Work } from "./useWeekDraft";
+import { useWeekDraft, type Slot, type Work } from "./useWeekDraft";
 
 /** What's open beside the week. One thing at a time. */
 type Open = { kind: "class"; key: Key; typed: string; /** Got to by going from one doubt to the next. */ stepping?: boolean } | { kind: "subject"; id: string } | { kind: "subjects" } | null;
@@ -40,17 +38,15 @@ type Props = {
   /** Picked up from where it was left. */
   restored: boolean;
   schedule: BellSchedule;
-  picture: Shown | null;
   /** The dots are still on their way. */
   landing: boolean;
   onClose: () => void;
   onSaved: (letter: Week) => void;
-  onAnotherPicture: () => void;
 };
 
-const TITLES: Record<Work["origin"], string> = { picture: "Check your week", hand: "Fill in your week", copy: "Fill in your week", edit: "Edit your week" };
+const TITLES: Record<Work["origin"], string> = { hand: "Fill in your week", copy: "Fill in your week", edit: "Edit your week" };
 
-export const Editor = ({ slot, work, restored, schedule, picture, landing, onClose, onSaved, onAnotherPicture }: Props) => {
+export const Editor = ({ slot, work, restored, schedule, landing, onClose, onSaved }: Props) => {
   const { timetable, school, user } = useBundle();
   const clock24 = useClock24();
   const today = useToday();
@@ -71,7 +67,6 @@ export const Editor = ({ slot, work, restored, schedule, picture, landing, onClo
   const [fresh, setFresh] = useState(false);
   const [weekday, setWeekday] = useState(1);
   const [optional, setOptional] = useState(false);
-  const [viewing, setViewing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -162,7 +157,7 @@ export const Editor = ({ slot, work, restored, schedule, picture, landing, onClo
     setSaving(true);
     const { bundle } = store.get();
     try {
-      await store.saveTimetable(applyWeek(bundle?.timetable ?? null, letter, week, schedule, { yearGroup: work.yearGroup, schoolYear: work.schoolYear }, { replacing: work.origin === "picture" }));
+      await store.saveTimetable(applyWeek(bundle?.timetable ?? null, letter, week, schedule, { yearGroup: work.yearGroup, schoolYear: work.schoolYear }));
       draft.finish();
       onSaved(letter);
     } catch (error) {
@@ -202,12 +197,10 @@ export const Editor = ({ slot, work, restored, schedule, picture, landing, onClo
   const grid: GridProps = { week, slots, clock24, selected: open?.kind === "class" ? open.key : null, brush: inHand, moving, landing, onPick: pick, onPaint: paint, onMove: doMove, onClear: empty, onType: (key, typed) => { setBrush(null); show({ kind: "class", key, typed }); } };
   const opened = open?.kind === "class" ? open : null;
   const openSubject = open?.kind === "subject" ? subjectOf(week, open.id) : null;
-  const box = opened ? (work.boxes?.[opened.key] ?? null) : null;
 
   const classPanel = opened && (
     <ClassPanel
-      key={opened.key} week={week} slotKey={opened.key} change={change} known={saved?.subjects ?? []} picture={picture} box={box} left={flagged.length} typed={opened.typed} stepping={opened.stepping ?? false}
-      onOpenPicture={() => setViewing(true)}
+      key={opened.key} week={week} slotKey={opened.key} change={change} known={saved?.subjects ?? []} left={flagged.length} typed={opened.typed} stepping={opened.stepping ?? false}
       onNext={() => { const key = nextFlag(week.flags.some((f) => f.key === opened.key) ? { ...week, flags: week.flags.filter((f) => f.key !== opened.key) } : week, schedule, opened.key); if (key) show({ kind: "class", key, typed: "", stepping: true }); else close(); }}
       onDone={close}
       onFilled={() => {
@@ -249,7 +242,7 @@ export const Editor = ({ slot, work, restored, schedule, picture, landing, onClo
   );
   const detail = slot !== "new" ? "Nothing changes until you save" : replaces && !saving ? `Takes the place of the week ${letter} you have` : byHand ? `Week ${letter}, ${plural(count, "class", "classes")} so far` : `${plural(count, "class", "classes")} found. Nothing’s saved yet.`;
 
-  // On a phone the picture and the subjects are a press away. Beside the week there's room for them.
+  // On a phone the subjects are a press away. Beside the week there's room for them.
   useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, []);
 
   return (
@@ -285,7 +278,6 @@ export const Editor = ({ slot, work, restored, schedule, picture, landing, onClo
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 md:pl-17">
             {hasOptional && <Button size="sm" variant="ghost" className="-ml-3" onClick={() => setOptional((o) => !o)}>{optional ? "Hide periods 0 and 6 if they’re empty" : "Class before or after school?"}</Button>}
             {byHand && !touch && <p className="ml-auto text-small text-fg-3">Quicker with keys: arrows to move, then type a subject and press Enter</p>}
-            {small && picture && <Button size="sm" variant="ghost" onClick={() => setViewing(true)}>See your picture</Button>}
             {small && !byHand && <Button size="sm" variant="ghost" onClick={() => setOpen({ kind: "subjects" })}>Names and colours</Button>}
           </div>
         </div>
@@ -307,15 +299,6 @@ export const Editor = ({ slot, work, restored, schedule, picture, landing, onClo
               </section>
             ) : (
               <div className="grid gap-8">
-                {picture && (
-                  <section className="grid gap-2.5">
-                    <button type="button" onClick={() => setViewing(true)} aria-label="Open your picture" className="crop-button">
-                      <Whole picture={picture} />
-                      <span aria-hidden className="crop-button__hint"><Maximize2 size={14} /></span>
-                    </button>
-                    <button type="button" onClick={onAnotherPicture} className="hit justify-self-start text-small font-medium text-fg-2 underline-offset-4 hover:text-fg hover:underline">Use a different picture</button>
-                  </section>
-                )}
                 {flagged.length > 0 && (
                   <section className="grid justify-items-start gap-3">
                     <div>
@@ -344,7 +327,6 @@ export const Editor = ({ slot, work, restored, schedule, picture, landing, onClo
           <Sheet open={open?.kind === "subjects"} onClose={() => setOpen(null)} title="Subjects" description="What you change here changes in every class."><SubjectList bare week={week} onChoose={(id) => setOpen({ kind: "subject", id })} /></Sheet>
         </>
       )}
-      {picture && <PictureDialog picture={picture} box={box} open={viewing} onClose={() => setViewing(false)} />}
 
       {!docked && (
         <div className="edit__foot">

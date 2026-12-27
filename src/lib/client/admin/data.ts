@@ -78,8 +78,8 @@ export const makeResource = <T,>(fetcher: () => Promise<T>): Resource<T> => {
 };
 
 export const overview = makeResource<AdminOverview>(() => api.admin.overview());
-export const settings = makeResource<AdminSettings>(async () => (await api.admin.settings()).settings);
 export const imports = makeResource<AdminImport[]>(async () => (await api.admin.imports()).imports);
+export const settings = makeResource<AdminSettings>(async () => (await api.admin.settings()).settings);
 export const announcements = makeResource<Announcement[]>(async () => (await api.admin.announcements()).announcements);
 export const feedback = makeResource<AdminFeedback[]>(async () => (await api.admin.feedback()).feedback);
 export const audit = makeResource<AuditEntry[]>(async () => (await api.admin.audit()).entries);

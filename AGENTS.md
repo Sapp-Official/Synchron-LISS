@@ -19,13 +19,13 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 # Synchron for schools
 
 A timetable app for students. One codebase serves every school by hostname; Sydney Girls High (`sghs.synchron.work`) is the
-first, with Year 9 bells only for now. Students upload a screenshot of their timetable and check it, or type it in.
+first, with Year 9 bells only for now. Timetables arrive through the LISS provider API or can be entered manually.
 
 - `docs/CONTRACT.md`, `src/lib/api/contract.ts` and `src/lib/timetable/types.ts` are the agreement between the server and
   the app. Change them deliberately, and both sides together.
 - `src/lib/timetable/engine.ts` decides what a day looks like. Don't work out weeks, bells or terms anywhere else.
 - Dates are `YYYY-MM-DD` strings in Sydney time. Use `src/lib/timetable/time.ts`, never the device's own time zone.
 - `DESIGN.md` is the design system. Read it before touching anything visible.
-- Never commit real students' or teachers' names, or a real screenshot. Test data is made up (`fixtures.ts`).
+- Never commit real students' or teachers' names. Test data is made up (`fixtures.ts`).
 - Words in the app: short, plain, sentence case, Australian spelling. No emoji, no exclamation marks doing the work.
 - `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` all have to pass.
