@@ -1,4 +1,4 @@
-const LISS_URL = process.env.LISS_URL || 'https://liss.synchron.work/api/liss';
+const LISS_URL = process.env.LISS_URL!; // e.g., https://vercel.app
 
 const AUTH = {
   School: process.env.LISS_SCHOOL || 'SGHS',
@@ -52,9 +52,9 @@ async function seed() {
       },
       {
         StudentId: '438000002',
-        FirstName: 'Maya',
-        Surname: 'Lin',
-        Email: 'maya.lin99@education.nsw.gov.au',
+        FirstName: 'Nadisha',
+        Surname: 'Widanagamage Don',
+        Email: 'nadisha.widanagamagedon@education.nsw.gov.au',
       },
       {
         StudentId: '438000003',
@@ -104,19 +104,11 @@ async function seed() {
     AUTH,
     '2026-12-28',
     [
-      { ClassCode: '11ENG2', DayNumber: 1, Period: '1', StartTime: '09:00', EndTime: '10:00', Room: 'A04', TeacherId: 'T01' },
-      { ClassCode: '11MAT1', DayNumber: 1, Period: '2', StartTime: '10:15', EndTime: '11:15', Room: 'C08', TeacherId: 'T03' },
-      { ClassCode: '11PHY1', DayNumber: 1, Period: '3', StartTime: '11:40', EndTime: '12:40', Room: 'LAB2', TeacherId: 'T04' },
-      { ClassCode: '11CHE2', DayNumber: 1, Period: '3', StartTime: '11:40', EndTime: '12:40', Room: 'LAB1', TeacherId: 'T02' },
-      { ClassCode: '11SDD1', DayNumber: 1, Period: '4', StartTime: '13:30', EndTime: '14:30', Room: 'COMP1', TeacherId: 'T02' },
-    ],
-  ]);
-
-  // 6b. Calendar entry so 2026-12-28 (school holidays) resolves to cycle Day 1
-  await callLiss('liss.publishCalendar', [
-    AUTH,
-    [
-      { Date: '2026-12-28', DayNumber: 1 },
+      { ClassCode: '11ENG2', DayNumber: 1, Period: '1', StartTime: '09:00', EndTime: '10:00', Room: 'A04', TeacherIds: 'T01' },
+      { ClassCode: '11MAT1', DayNumber: 1, Period: '2', StartTime: '10:15', EndTime: '11:15', Room: 'C08', TeacherIds: 'T03' },
+      { ClassCode: '11PHY1', DayNumber: 1, Period: '3', StartTime: '11:40', EndTime: '12:40', Room: 'LAB2', TeacherIds: 'T04' },
+      { ClassCode: '11CHE2', DayNumber: 1, Period: '3', StartTime: '11:40', EndTime: '12:40', Room: 'LAB1', TeacherIds: 'T02' },
+      { ClassCode: '11SDD1', DayNumber: 1, Period: '4', StartTime: '13:30', EndTime: '14:30', Room: 'COMP1', TeacherIds: 'T02' },
     ],
   ]);
 

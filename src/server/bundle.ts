@@ -6,6 +6,7 @@ import type { Db } from "./db";
 import { announcement, announcementDismissal, importLog, importMonth, schoolConfig, task, timetable } from "./db/schema";
 import { schoolDataFrom, settingsFrom } from "./school";
 import { iso, monthOf, startOfDay } from "./time";
+import { getLissTimetable } from "./liss-timetable";
 import { tidySaved, timetableFrom } from "./timetables";
 import { toUser } from "./users";
 
@@ -46,7 +47,9 @@ export const getBundle = async (db: Db, person: CurrentUser, now = new Date()): 
   const settings = settingsFrom(row.settings);
   const enabled = false;
   const saved = timetableFrom(row.timetable);
-  const { timetable: mine, tasks } = saved ? await tidySaved(db, person.id, person.schoolId, saved, row.tasks) : { timetable: null, tasks: row.tasks };
+  const { timetable: mine, tasks } = saved
+    ? await tidySaved(db, person.id, person.schoolId, saved, row.tasks)
+    : { timetable: await getLissTimetable(db, person), tasks: row.tasks };
   return {
     user: toUser(person),
     timetable: mine,
