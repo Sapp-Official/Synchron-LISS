@@ -54,8 +54,12 @@ this file does nothing on that site. Tests that open and close year groups use `
 - The standard: https://liss.net.au/docs/api. Every call is JSON-RPC to `POST /api/liss`, with the credentials as the first parameter.
 - It needs `LISS_SCHOOL`, `LISS_USERNAME`, `LISS_PASSWORD` and `LISS_HASH_SALT`. Changing the salt disconnects every student until they're sent again.
 - Days are numbered through the cycle: 1 to 5 are week A, 6 to 10 are week B.
-- The timetable and bell times are whole snapshots that replace what was there. Daily changes replace only the dates they cover.
-- One lesson with two teachers arrives as two rows with the same class, day and period. That's normal, not a mistake.
+- The timetable and bell times are whole snapshots that replace what was there. Daily changes replace only the dates they cover. Memberships
+  replace the classes of each student who's mentioned, and nobody else's.
+- One lesson with two teachers arrives as two rows with the same class, day and period. That's normal, so both are kept on one lesson.
+- Nothing is changed by a call that makes no sense. Every replacement is one transaction, so a failure leaves what was there. An empty
+  timetable or set of bells is refused, because no school has one. Keep it that way: this data is a whole school's day.
+- In an upsert, set columns with `incoming()`. Naming the column itself writes its old value back.
 
 ## Checking your work
 
@@ -63,17 +67,12 @@ this file does nothing on that site. Tests that open and close year groups use `
 `npm run e2e:admin` (real server) and `npm run e2e landing auth`. `NEXT_PUBLIC_FIXTURES=1 npm run dev` signs you in as a made-up student
 with no database, and `?at=2026-05-11T09:20` sets the clock.
 
-### Known problems (27 December 2026)
+`npm run test:liss` sends a made-up school to a running server, in the shapes Atlantis and Edval use. It replaces the timetable, bells and
+daily changes on whatever it's pointed at, so only ever use it locally. `src/app/api/liss/liss.test.ts` checks the rest.
 
-These were left alone on purpose. Take each one off this list when it's fixed.
+Don't edit the files in `drizzle` by hand. Change `src/server/db/schema.ts`, run `npm run db:generate`, and commit everything it writes.
 
-- `drizzle/0001_liss.sql` has no `--> statement-breakpoint` lines, so the local database can't start. `npm run dev` without a
-  `DATABASE_URL`, `npm run seed`, `npm run e2e:admin` and every test in `src/server` fail because of it.
-- `npm run test:liss` stops before it sends anything: the script uses `await` outside a function, which `tsx` doesn't allow here.
-- The app never asks for the LISS timetable, so students don't see it. Nothing in `src/lib/client` calls `GET /api/timetable`.
-- A snapshot with a repeated lesson, or no list at all, empties the timetable. It's deleted first, and not in a transaction.
-- Sending a teacher, class, student or calendar day again doesn't update it: the upserts set each column to its old value.
-- Leaving a class isn't noticed, because memberships are only ever added.
-- `drizzle/meta/_journal.json` dates the LISS migration 26 April 2027. A migration generated before then gets an earlier date and is
-  silently skipped by any database that already has this one, so give new ones a later `when` by hand.
-- Lint fails in the LISS route. Three unit tests, and two of the admin browser tests, still expect screenshot importing.
+## Not finished
+
+The app never asks for the LISS timetable, so students don't see it: nothing in `src/lib/client` calls `GET /api/timetable`. That's
+deliberate for now, because this only shows that the school's data can be received. LISS bell times are stored and not used either.

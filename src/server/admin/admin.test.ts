@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE as deleteAnnouncement, PATCH as patchAnnouncement } from "@/app/api/admin/announcements/[id]/route";
 import { GET as listAnnouncements, POST as postAnnouncement } from "@/app/api/admin/announcements/route";
 import { GET as audit } from "@/app/api/admin/audit/route";
@@ -317,7 +317,10 @@ it("adds up the numbers", async () => {
   await db.insert(importMonth).values({ schoolId: "sghs", month: monthOf(), spentMicros: 3_700 });
   const numbers = adminOverviewSchema.parse((await call(overview, { cookie })).json);
   expect(numbers.users).toMatchObject({ total: 2, newThisWeek: 1, withTimetable: 1, unconfirmedThisWeek: 0 });
-  expect(numbers.working).toEqual({ email: true, importing: true });
+  expect(numbers.working).toEqual({ email: true, importing: false });
+  for (const name of ["LISS_SCHOOL", "LISS_USERNAME", "LISS_PASSWORD", "LISS_HASH_SALT"]) vi.stubEnv(name, "set");
+  expect((await call(overview, { cookie })).json.working).toEqual({ email: true, importing: true });
+  vi.unstubAllEnvs();
   await person({ emailVerified: false });
   expect((await call(overview, { cookie })).json.users).toMatchObject({ total: 3, newThisWeek: 2, unconfirmedThisWeek: 1 });
   expect(numbers.users.activeToday).toBeGreaterThanOrEqual(1);
