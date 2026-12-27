@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { next, sendOtp, signInWithGoogle, signInWithOtp } from "./actions";
 import { useRing } from "./AuthShell";
 import { useAuthOptions, useForwardSignedIn, useQuery } from "./hooks";
 import { explain, explainGoogle } from "./messages";
-import { withNext } from "./next-path";
 import { Field, FormNote, GoogleMark, Step, SubmitButton } from "./parts";
 import { useAuthForm } from "./use-auth-form";
 
@@ -48,8 +46,8 @@ const SignInForm = ({ google, email, onSent }: { google: boolean; email: string;
 
   return (
     <Step
-      title="Sign in."
-      lead={<>Enter your email and we’ll send you a 6-digit code. New here? <Link href={withNext("/sign-up", query)}>Create an account</Link></>}
+      title="Continue with email."
+      lead="Enter your email and we’ll send you a 6-digit code to sign in or create an account."
     >
       <form {...formProps} onSubmit={send} className="auth-form">
         <Field
@@ -105,7 +103,7 @@ const VerifyCodeForm = ({ email, onBack }: { email: string; onBack: () => void }
           maxLength={6} error={errors.otp?.text}
         />
         <div className="auth-actions">
-          <SubmitButton busy={busy && !resending}>Verify and sign in</SubmitButton>
+          <SubmitButton busy={busy && !resending}>Verify and continue</SubmitButton>
           <SubmitButton type="button" quiet busy={resending} onClick={resend}>Send a new code</SubmitButton>
         </div>
         <p className="auth-small">

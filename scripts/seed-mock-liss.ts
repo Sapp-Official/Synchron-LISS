@@ -62,6 +62,18 @@ async function seed() {
         Surname: 'Tan',
         Email: 'chloe.tan99@education.nsw.gov.au',
       },
+      {
+        StudentId: '438000004',
+        FirstName: 'Nadisha',
+        Surname: 'Widanagamagedon',
+        Email: 'Nadisha.widanagamagedon@education.nsw.gov.au',
+      },
+      {
+        StudentId: '438000005',
+        FirstName: 'Dinosaur',
+        Surname: 'Test',
+        Email: 'dinosaur890123@gmail.com',
+      },
     ],
   ]);
 
@@ -96,6 +108,18 @@ async function seed() {
       { StudentId: '438000003', ClassCode: '11MAT1' },
       { StudentId: '438000003', ClassCode: '11CHE2' },
       { StudentId: '438000003', ClassCode: '11SDD1' },
+
+      // Nadisha.widanagamagedon@education.nsw.gov.au -> MAT, ENG, PHY, SDD
+      { StudentId: '438000004', ClassCode: '11MAT1' },
+      { StudentId: '438000004', ClassCode: '11ENG2' },
+      { StudentId: '438000004', ClassCode: '11PHY1' },
+      { StudentId: '438000004', ClassCode: '11SDD1' },
+
+      // dinosaur890123@gmail.com -> MAT, ENG, PHY, SDD
+      { StudentId: '438000005', ClassCode: '11MAT1' },
+      { StudentId: '438000005', ClassCode: '11ENG2' },
+      { StudentId: '438000005', ClassCode: '11PHY1' },
+      { StudentId: '438000005', ClassCode: '11SDD1' },
     ],
   ]);
 
