@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     const db = await getDb();
     switch (method) {
       case "liss.publishTeachers": {
-        const values = once(rows.map((r) => ({ teacherId: str(r, "TeacherId"), code: str(r, "TeacherCode", "Code"), displayName: [str(r, "Title"), str(r, "Surname")].filter(Boolean).join(" ") || str(r, "TeacherCode", "Code") })).filter((r) => r.teacherId), (r) => r.teacherId);
+        const values = once(rows.map((r) => ({ teacherId: str(r, "TeacherId"), code: str(r, "TeacherCode", "Code"), displayName: str(r, "DisplayName") || [str(r, "Title"), str(r, "Surname")].filter(Boolean).join(" ") || str(r, "TeacherCode", "Code") })).filter((r) => r.teacherId), (r) => r.teacherId);
         discardPayload();
         if (sent && !values.length) return useless();
         await db.transaction(async (tx) => {
