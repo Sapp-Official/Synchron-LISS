@@ -7,6 +7,7 @@ import { announcement, announcementDismissal, importLog, importMonth, schoolConf
 import { schoolDataFrom, settingsFrom } from "./school";
 import { iso, monthOf, startOfDay } from "./time";
 import { getLissTimetable } from "./liss-timetable";
+import { withLissBells } from "./liss-bells";
 import { toUser } from "./users";
 
 type Row = {
@@ -44,11 +45,12 @@ export const getBundle = async (db: Db, person: CurrentUser, now = new Date()): 
   const settings = settingsFrom(row.settings);
   const enabled = false;
   const mine = await getLissTimetable(db, person);
+  const school = await withLissBells(db, schoolDataFrom(person.schoolId, row.school));
   const tasks = row.tasks;
   return {
     user: toUser(person),
     timetable: mine,
-    school: schoolDataFrom(person.schoolId, row.school),
+    school,
     tasks: tasks.map((t) => ({ ...t, doneAt: iso(t.doneAt), createdAt: iso(t.createdAt), updatedAt: iso(t.updatedAt) })),
     announcements: row.announcements.map((a) => ({ ...a, startsAt: iso(a.startsAt), endsAt: iso(a.endsAt), createdAt: iso(a.createdAt) })),
     imports: { enabled, remainingToday: Math.max(0, settings.importsPerDay - row.imports_today) },

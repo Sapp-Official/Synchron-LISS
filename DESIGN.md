@@ -73,7 +73,7 @@ palette selection and `freeColour(used)` for a new subject, is `src/lib/client/p
 
 ## Type
 
-Geist, one family. Weights: 400 to read, 500 for names and labels, 600 for headings and the big number. Nothing heavier.
+Geist, one family, with `ss01` and `cv11` enabled for the interface. Weights: 400 to read, 500 for names and labels, 600 for headings and the big number. Nothing heavier.
 
 | Class | Size / line | Use |
 | --- | --- | --- |
@@ -94,6 +94,7 @@ very large windows scale the root (17, 18, then 20px) so the app fills them inst
 - Radii: `rounded-control` 10 for buttons and inputs, `rounded-block` 12 for a class, `rounded-sheet` 18 for dialogs and sheets,
   `rounded-chip` 6 for the small things inside them.
 - Only things that float have a shadow (`shadow-float`): menus, dialogs, sheets, toasts. Nothing on the page is lifted.
+- Scrollbars stay visible but use a thin, quiet thumb that follows the current theme.
 - Touch targets are 44px. Use `hit` to grow one without changing how it looks.
 - z-index: page 0, navigation 20, toasts 60, the moon 70. Dialogs and menus are in the browser's top layer.
 
@@ -101,9 +102,11 @@ very large windows scale the root (17, 18, then 20px) so the app fills them inst
 
 | Width | Navigation | Page |
 | --- | --- | --- |
-| under 768 | Tab bar at the bottom, over the safe area | One column, 20px sides |
-| 768 to 1023 | Rail, 80px, icon over label | One column, 40px sides. The week is a grid from here up |
-| 1024 and up | Sidebar, 240px, on the page's own ground behind a hairline | 56px sides, up to 1120px, from the left |
+| under 768 | Floating dock at the bottom, over the safe area | One column, 20px sides |
+| 768 and up | Sidebar, 240px, on the page's own ground behind a hairline | 40px sides, then 56px at 1024px, up to 1120px, from the left |
+
+The dock shows Today, Week, Tasks, More and Settings. More opens the page search and command palette. The sidebar keeps those page names,
+adds Admin for admins, and shows the keyboard shortcut beside Search.
 
 Importing (`/import`) is the one signed-in place without navigation: a bar with a cross, the work, and on phones the next step along the
 bottom. It's a job with an end, and the week and Save need the room.

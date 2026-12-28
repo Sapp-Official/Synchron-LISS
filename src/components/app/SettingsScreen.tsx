@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ImageUp, KeyRound, LogOut, Pencil } from "lucide-react";
+import { Download, KeyRound, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { forgetDevice } from "@/lib/client/account";
@@ -8,6 +8,7 @@ import { api, messageFor } from "@/lib/client/api";
 import { patchPrefs, store, useAppState, useBundle, useDayContext, usePrefs } from "@/lib/client/app";
 import { useToday } from "@/lib/client/clock";
 import { plural } from "@/lib/client/format";
+import { haptic, isHapticsEnabled, isHapticsSupported, setHapticsEnabled } from "@/lib/client/haptics";
 import { leaveFor } from "@/lib/client/navigate";
 import { cycleAt } from "@/lib/client/week";
 import type { Prefs } from "@/lib/api/contract";
@@ -15,7 +16,6 @@ import { scheduleFor, schoolYearFor, supportedYears } from "@/lib/timetable/engi
 import type { Week } from "@/lib/timetable/types";
 import { Button } from "../ui/Button";
 import { Segmented, Switch } from "../ui/Choices";
-import { confirm } from "../ui/Confirm";
 import { cx } from "../ui/cx";
 import { Field, Input, Select } from "../ui/Field";
 import { Dialog } from "../ui/Modal";
@@ -47,6 +47,8 @@ const AccentPicker = ({ value }: { value: Prefs["accent"] }) => {
 
 const Appearance = () => {
   const prefs = usePrefs();
+  const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled);
+  const canVibrate = isHapticsSupported();
   return (
     <Section title="Appearance">
       <Row label="Theme">
@@ -59,6 +61,19 @@ const Appearance = () => {
       <Row label="24-hour time" hint={prefs.clock24 ? "Period 5 starts at 14:20" : "Period 5 starts at 2:20 pm"}>
         <Switch label="24-hour time" checked={prefs.clock24} onChange={(clock24) => patchPrefs({ clock24 })} />
       </Row>
+      {canVibrate && (
+        <Row label="Haptic feedback" hint="Short taps when moving between days.">
+          <Switch
+            label="Haptic feedback"
+            checked={hapticsOn}
+            onChange={(on) => {
+              setHapticsEnabled(on);
+              setHapticsOn(on);
+              if (on) haptic.selectionTick();
+            }}
+          />
+        </Row>
+      )}
     </Section>
   );
 };
@@ -68,14 +83,7 @@ const WeekRow = ({ week, current }: { week: Week; current: boolean }) => {
   // Classes in a period the school has since removed are kept, but there's nowhere to see them.
   const slots = scheduleFor(school, user.yearGroup ?? 0)?.slots;
   const lessons = current ? (timetable?.lessons.filter((l) => l.week === week && (!slots || slots.some((s) => s.id === l.slotId))).length ?? 0) : 0;
-  return (
-    <Row label={`Week ${week}`} hint={lessons ? `${plural(lessons, "class", "classes")}` : "Not added yet"}>
-      <div className="flex gap-2">
-        {lessons > 0 && <Button size="sm" variant="ghost" href={`/import?week=${week}&by=hand`} icon={<Pencil size={14} />} aria-label={`Edit week ${week}`}>Edit</Button>}
-        <Button size="sm" variant={lessons ? "secondary" : "primary"} href={`/import?week=${week}`} icon={<ImageUp size={15} />} aria-label={`${lessons ? "Replace" : "Add"} week ${week}`}>{lessons ? "Replace" : "Add"}</Button>
-      </div>
-    </Row>
-  );
+  return <Row label={`Week ${week}`} hint={lessons ? `${plural(lessons, "class", "classes")}` : "Waiting for school sync"}><span className="text-small text-fg-3">Synced</span></Row>;
 };
 
 const TimetableSettings = () => {
@@ -87,17 +95,8 @@ const TimetableSettings = () => {
   const year = schoolYearFor(school, today);
   const current = timetable?.schoolYear === year;
   const other = now.week === "A" ? "B" : "A";
-  const remove = async () => {
-    if (!(await confirm({ title: "Remove your timetable?", body: "Both weeks go, with the names and colours you’ve chosen. Your tasks stay.", action: "Remove timetable", danger: true }))) return;
-    try {
-      await store.saveTimetable(null);
-      toast("Timetable removed");
-    } catch (error) {
-      toast(messageFor(error), { tone: "danger" });
-    }
-  };
   return (
-    <Section title="Timetable" description={timetable && !current ? `The one you have is for ${timetable.schoolYear}, so it isn’t shown.` : `For ${year}`}>
+    <Section title="Timetable" description={timetable && !current ? `The one you have is for ${timetable.schoolYear}, so it isn’t shown.` : `Synced from your school for ${year}`}>
       {(["A", "B"] as const).map((week) => <WeekRow key={week} week={week} current={current} />)}
       {now.monday && (
         <Row
@@ -105,11 +104,6 @@ const TimetableSettings = () => {
           hint={`${now.when.startsWith("This") ? "This week is" : `The week of ${now.when.replace(/^(Next week, |From )/, "")} is`} showing as week ${now.week}. If school says it’s week ${other}, turn this ${prefs.flipWeeks ? "off" : "on"}.`}
         >
           <Switch label="Swap weeks A and B" checked={prefs.flipWeeks} onChange={(flipWeeks) => patchPrefs({ flipWeeks })} />
-        </Row>
-      )}
-      {timetable && (
-        <Row label="Remove timetable" hint="To start again from nothing.">
-          <Button size="sm" variant="danger" onClick={() => void remove()}>Remove</Button>
         </Row>
       )}
     </Section>

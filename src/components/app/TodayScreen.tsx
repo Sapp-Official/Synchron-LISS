@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, PictureInPicture2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Task } from "@/lib/api/contract";
 import { setTaskDone, useBundle, useDayContext, usePrefs } from "@/lib/client/app";
 import { secondsUntil, useMinute, useNow, useToday } from "@/lib/client/clock";
 import { nameOf, nowIn, roomOf, scrubFocus, stepDay, type Focus, type TodayView } from "@/lib/client/day";
 import { curly, duration, longDate, sayRoom, sayTime } from "@/lib/client/format";
+import { haptic } from "@/lib/client/haptics";
 import { tasksOn } from "@/lib/client/tasks";
 import { Moments } from "../moments/Moments";
 import { DayRing } from "../ring/DayRing";
@@ -24,6 +26,7 @@ import { useHotkeys } from "./hotkeys";
 import { SubjectDot } from "./SubjectTile";
 import { backToNow, goToDay } from "./ui-state";
 import { useTodayView } from "./use-day";
+import { useNowPip } from "./useNowPip";
 import { YearNotice } from "./YearNotice";
 import "./today.css";
 
@@ -104,6 +107,7 @@ export const TodayScreen = () => {
   const minute = useMinute();
   const [unfolded, setUnfolded] = useState(false);
   const [hint, learned] = useDragHint();
+  const { pipWindow, isPipOpen, canPopout, openPip, closePip } = useNowPip();
   // On a phone there isn't room for what's been and gone.
   const small = useMedia("(max-width: 767px)");
   const { shown, blocks, known, live, away } = view;
@@ -113,6 +117,7 @@ export const TodayScreen = () => {
   const step = (by: 1 | -1) => {
     const to = stepDay(context, shown.date, by);
     if (!to) return;
+    haptic.lightTap();
     dropScrub();
     // Stepping back onto the day it would be showing anyway is just coming back.
     goToDay(to, today);
@@ -144,6 +149,11 @@ export const TodayScreen = () => {
         </div>
         <div className="flex shrink-0 items-center gap-0.5 -mr-2.5 pt-1">
           {away2 && <Button size="sm" variant="ghost" onClick={back} className="mr-1">Today</Button>}
+          {canPopout && live && (
+            <IconButton label={isPipOpen ? "Close floating timer" : "Pop out timer"} onClick={isPipOpen ? closePip : openPip}>
+              <PictureInPicture2 size={18} />
+            </IconButton>
+          )}
           <IconButton label="Previous day" keys="←" onClick={() => step(-1)}><ChevronLeft size={20} /></IconButton>
           <IconButton label="Next day" keys="→" onClick={() => step(1)}><ChevronRight size={20} /></IconButton>
         </div>
@@ -184,6 +194,13 @@ export const TodayScreen = () => {
         <LooseTasks tasks={due.loose} title={shown.date === today ? "Also due today" : `Due ${view.heading?.title === "Tomorrow" ? "tomorrow" : "that day"}`} />
         <LooseTasks tasks={onToday} title="Due today" />
       </div>
+      {pipWindow &&
+        createPortal(
+          <div className="flex w-full flex-col items-center justify-center text-center">
+            <FocusWords focus={view.focus} />
+          </div>,
+          pipWindow.document.body,
+        )}
     </div>
   );
 };

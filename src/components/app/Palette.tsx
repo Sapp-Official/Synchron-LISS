@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Calendar, CircleCheckBig, CornerDownLeft, ImageUp, Keyboard, LogOut, MessageSquare, Plus, Search, SunMoon, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, Calendar, CircleCheckBig, CornerDownLeft, Keyboard, LogOut, MessageSquare, Plus, Search, SunMoon, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { addTask, patchPrefs, removeTask, useAppState, useBundle, useClock24, useDayContext } from "@/lib/client/app";
@@ -26,7 +26,7 @@ const iconFor = (result: Result): ReactNode => {
   switch (result.kind) {
     case "page": {
       const place = PLACES.find((p) => p.href === result.href);
-      return place ? <place.icon {...props} /> : result.href === "/import" ? <ImageUp {...props} /> : <ArrowRight {...props} />;
+      return place ? <place.icon {...props} /> : <ArrowRight {...props} />;
     }
     case "add-task": return <Plus {...props} />;
     case "task": return <CircleCheckBig {...props} />;
@@ -56,7 +56,7 @@ const Box = ({ start, close }: { start: string; close: () => void }) => {
 
   const groups = useMemo(() => search(typed, {
     context, tasks, clock24, now: { date, minutes },
-    places: [...PLACES.map((p) => ({ href: p.href, label: p.label })), { href: "/import", label: "Add a timetable", words: "timetable week enter edit" }, ...(user.role === "admin" ? [{ href: "/admin", label: "Admin" }] : [])],
+    places: [...PLACES.map((p) => ({ href: p.href, label: p.label })), ...(user.role === "admin" ? [{ href: "/admin", label: "Admin" }] : [])],
     actions: [
       { id: "add", label: "Add a task", words: "new homework todo" },
       { id: "theme", label: dark ? "Use the light theme" : "Use the dark theme", words: "dark light theme mode appearance" },

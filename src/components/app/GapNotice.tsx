@@ -1,31 +1,25 @@
 "use client";
 
-import { ImageUp } from "lucide-react";
 import type { TodayView } from "@/lib/client/day";
-import { Button } from "../ui/Button";
 import { Notice } from "../ui/Page";
 
-const words = (view: { gap: TodayView["gap"]; year: number; shown: { week: "A" | "B" | null } }): { text: string; action: string; href: string } | null => {
+const words = (view: { gap: TodayView["gap"]; year: number; shown: { week: "A" | "B" | null } }): string | null => {
   const week = view.shown.week;
   switch (view.gap) {
     case "no-timetable":
-      return { text: "These are your school’s bells. Add your timetable and your classes go in them.", action: "Add your timetable", href: "/import" };
+      return "These are your school’s bells. Your classes appear automatically once your school syncs timetables.";
     case "old-timetable":
-      return { text: `Your timetable is from last year, so it isn’t shown. Add your ${view.year} one when you get it.`, action: `Add ${view.year}`, href: "/import" };
+      return `Your timetable is from last year, so it isn’t shown. Your ${view.year} classes appear once your school syncs them.`;
     case "missing-week":
-      return { text: `Week ${week} isn’t here yet, so only the bells are shown.`, action: `Add week ${week}`, href: `/import?week=${week}` };
+      return `Week ${week} isn’t here yet, so only the bells are shown.`;
     default:
       return null;
   }
 };
 
-/** Says why classes are missing and what to do about it. Nothing when they aren't. */
+/** Says why classes are missing. Nothing when they aren't. */
 export const GapNotice = ({ view, className }: { view: { gap: TodayView["gap"]; year: number; shown: { week: "A" | "B" | null } }; className?: string }) => {
-  const say = words(view);
-  if (!say) return null;
-  return (
-    <Notice className={className} action={<Button variant="primary" size="sm" href={say.href} icon={<ImageUp size={16} />}>{say.action}</Button>}>
-      {say.text}
-    </Notice>
-  );
+  const text = words(view);
+  if (!text) return null;
+  return <Notice className={className}>{text}</Notice>;
 };

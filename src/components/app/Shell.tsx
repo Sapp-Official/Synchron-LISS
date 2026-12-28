@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronsUpDown, CircleCheckBig, Clock, Keyboard, LogOut, MessageSquare, Moon, Search, Settings2, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChevronsUpDown, CircleCheckBig, Clock, Keyboard, LogOut, Menu as MenuIcon, MessageSquare, Moon, Search, Settings2, ShieldCheck, Sun, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -69,7 +69,7 @@ const NowLine = () => {
   if (!about || (now.phase === "before" && now.until! - minutes > 90)) return null;
   const left = duration(now.until! - minutes);
   return (
-    <Link href="/today" onClick={backToNow} className="press mx-3 mb-2 hidden rounded-control px-3 py-2 hover:bg-wash lg:block">
+    <Link href="/today" onClick={backToNow} className="press mx-3 mb-2 hidden rounded-control px-3 py-2 hover:bg-wash md:block">
       <span className="flex items-center gap-2 font-medium">
         {about.subject && <SubjectDot colour={about.subject.colour} />}
         <span className="truncate">{now.phase === "free" ? "Free period" : nameOf(about, known)}</span>
@@ -100,14 +100,14 @@ const Account = () => {
         { label: "Sign out", icon: <LogOut size={16} />, apart: true, onSelect: () => void leave(waiting) },
       ]}
       trigger={(props) => (
-        <button {...props} type="button" className="press m-3 mt-0 flex h-13 items-center gap-3 rounded-control px-2 text-left hover:bg-wash max-lg:justify-center aria-expanded:bg-wash">
+        <button {...props} type="button" className="press m-3 mt-0 flex h-13 items-center gap-3 rounded-control px-2 text-left hover:bg-wash max-md:justify-center aria-expanded:bg-wash">
           <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-wash-2 text-small font-semibold">{initial}</span>
-          <span className="min-w-0 flex-1 max-lg:sr-only">
+          <span className="min-w-0 flex-1 max-md:sr-only">
             <span className="sr-only">Your account: </span>
             <span className="block truncate font-medium">{user.name}</span>
             <span className="block text-small text-fg-3">{user.role === "admin" ? "Admin" : user.yearGroup ? `Year ${user.yearGroup}` : ""}</span>
           </span>
-          <ChevronsUpDown size={15} aria-hidden className="shrink-0 text-fg-3 max-lg:hidden" />
+          <ChevronsUpDown size={15} aria-hidden className="shrink-0 text-fg-3 max-md:hidden" />
         </button>
       )}
     />
@@ -125,14 +125,14 @@ const Sidebar = () => {
   const { bundle } = useAppState();
   return (
     <aside className="side">
-      <Link href="/today" onClick={backToNow} {...wind} aria-label="Synchron, today" className="wind-up mx-3 mt-5 mb-5 flex h-11 items-center gap-3 rounded-control px-3 max-lg:justify-center max-lg:px-0">
+      <Link href="/today" onClick={backToNow} {...wind} aria-label="Synchron, today" className="wind-up mx-3 mt-5 mb-5 flex h-11 items-center gap-3 rounded-control px-3 max-md:justify-center max-md:px-0">
         <DayMark lit={lit} size={26} />
-        <span className="flex flex-col leading-none max-lg:hidden">
+        <span className="flex flex-col leading-none max-md:hidden">
           <span className="text-lead font-semibold tracking-[-0.03em]">Synchron</span>
           <span className="mt-1 text-micro text-fg-2">for SGHS</span>
         </span>
       </Link>
-      <nav aria-label="Main" className="px-3 max-lg:px-2">
+      <nav aria-label="Main" className="px-3">
         <ul className="side__list">
           <li aria-hidden className="side__pill" style={{ "--at": Math.max(0, at), opacity: at < 0 ? 0 : 1 } as React.CSSProperties} />
           {places.map(({ href, label, icon: Icon }) => {
@@ -147,17 +147,16 @@ const Sidebar = () => {
             );
           })}
         </ul>
-        <button type="button" onClick={() => openPalette()} className="side__item mt-3 [--row:3.75rem] lg:[--row:2.5rem]">
+        <button type="button" onClick={() => openPalette()} className="side__item mt-3">
           <Search size={19} strokeWidth={1.8} aria-hidden />
           Search
-          <Kbd className="ml-auto max-lg:hidden">{mac ? "⌘ K" : "Ctrl K"}</Kbd>
+          <Kbd className="ml-auto max-md:hidden">{mac ? "⌘ K" : "Ctrl K"}</Kbd>
         </button>
       </nav>
       <div className="flex-1" />
       {status && (
-        <p role="status" className="mx-6 mb-3 text-small text-pretty text-fg-2 max-lg:mx-2 max-lg:text-center max-lg:text-micro">
-          <span className="max-lg:hidden">{status}</span>
-          <span className="lg:hidden">Offline</span>
+        <p role="status" className="mx-6 mb-3 text-small text-pretty text-fg-2">
+          <span>{status}</span>
         </p>
       )}
       {bundle && path !== "/today" && <NowLine />}
@@ -186,17 +185,19 @@ const Tabs = () => {
   };
   return (
     <nav aria-label="Main" className="tabs">
+      <div className="tabs__dock">
       <Link href={today.href} onClick={backToNow} {...wind} aria-current={path === today.href ? "page" : undefined} className="tabs__item wind-up">
         <DayMark lit={lit} size={22} />
         Today
       </Link>
       {tab(week)}
       {tab(tasks, due > 0 && <><span aria-hidden className="absolute -top-0.5 -right-1 size-2 rounded-full bg-accent shadow-[0_0_0_2px_var(--ground)]" /><span className="sr-only">{due} due, </span></>)}
-      <button type="button" onClick={() => openPalette()} className="tabs__item">
-        <Search size={22} strokeWidth={1.8} aria-hidden />
-        Search
+      <button type="button" onClick={() => openPalette()} aria-label="Search or open a page" className="tabs__item">
+        <MenuIcon size={22} strokeWidth={1.8} aria-hidden />
+        More
       </button>
       {tab(settings)}
+      </div>
     </nav>
   );
 };
@@ -206,7 +207,7 @@ const StatusLine = () => {
   return status ? <p role="status" className="status px-5 py-1.5 text-center text-small text-fg-2">{status}</p> : null;
 };
 
-/** Sidebar, rail or tab bar, and the page. */
+/** Sidebar or mobile dock, and the page. */
 export const Shell = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
   const admin = useIsAdmin();
